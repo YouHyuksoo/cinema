@@ -8,7 +8,7 @@
 
 **Tech Stack:** 기존 React/Next.js/TypeScript, Canvas 2D 기반 3D 투영, CSS Modules, Vitest. 의존성 추가 없음.
 
-**Spec:** `docs/superpowers/specs/2026-09-08-smt-pcb-defect-film-design.md` (사용자 OK, 명세 검토 승인).
+**Spec:** `docs/specs/2026-09-08-smt-pcb-defect-film-design.md` (사용자 OK, 명세 검토 승인).
 
 **Workspace:** 사용자 승인한 현재 `C:/Project/cinema` main 작업폴더에서 진행한다. 기존 서버/포트·타 작업은 보존한다. 커밋/푸시는 별도 요청 전 수행하지 않는다. 스테이징된 설계 문서는 보존한다.
 

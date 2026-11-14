@@ -1,3 +1,17 @@
+---
+sources:
+  - src/cinema/ScreenObjectContext.tsx
+  - src/cinema/hatcheryTargets.ts
+  - src/cinema/jarvisCommands.ts
+  - src/cinema/jarvisRealtimeSession.ts
+  - src/cinema/screenCommands.ts
+  - src/cinema/screenObjectRegistry.ts
+  - src/cinema/useJarvisLocalVoice.ts
+  - src/cinema/useJarvisVoice.ts
+  - src/cinema/useScreenCommands.ts
+verifiedCommit: null
+---
+
 # HATCHERY 명령 매핑
 
 텍스트 입력, 브라우저 음성, OpenAI Realtime 전사는 아래의 동일한 로컬 매핑을 먼저 실행한다. 화면 변경 성공 여부는 실제 화면 상태를 다시 읽어 확인한다. `그리고`로 이어 말한 명령도 순서대로 실행하며, Realtime 모델이 같은 도구 호출을 반복해도 화면 동작은 한 번만 실행한다.

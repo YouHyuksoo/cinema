@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16, React 19, TypeScript, CSS Modules/3D transforms, SVG, Vitest. 새 의존성 없음.
 
-**Approved spec:** `docs/superpowers/specs/2026-09-08-floating-menu-globe-design.md`
+**Approved spec:** `docs/specs/2026-09-08-floating-menu-globe-design.md`
 
 ## 최종 구현·검증 결과
 
