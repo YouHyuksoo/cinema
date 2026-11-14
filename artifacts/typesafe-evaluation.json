@@ -1,0 +1,2445 @@
+{
+  "summary": {
+    "date": "2026-09-20T17:47:16.176Z",
+    "mode": "shadow",
+    "count": 100,
+    "correct": 99,
+    "falseActions": 0,
+    "p50Ms": 394,
+    "p95Ms": 471,
+    "inputTokens": 138220,
+    "outputTokens": 38928
+  },
+  "rows": [
+    {
+      "id": "ko-001",
+      "message": "온도랑 습도 보는 곳 띄워",
+      "expected": "scene:wave",
+      "actual": "scene:wave",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 1149,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 1131,
+        "inputTokens": 1382,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.76
+        },
+        "command": {
+          "choice": "scene:wave",
+          "confidence": 0.9
+        },
+        "explicit": 0.74
+      }
+    },
+    {
+      "id": "ko-002",
+      "message": "온습도 화면으로 전환해",
+      "expected": "scene:wave",
+      "actual": "scene:wave",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 394,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 372,
+        "inputTokens": 1381,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.93
+        },
+        "command": {
+          "choice": "scene:wave",
+          "confidence": 0.97
+        },
+        "explicit": 0.9
+      }
+    },
+    {
+      "id": "ko-003",
+      "message": "온도 습도 모니터링 화면 좀 띄워 주세요",
+      "expected": "scene:wave",
+      "actual": "scene:wave",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 406,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 390,
+        "inputTokens": 1386,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.94
+        },
+        "command": {
+          "choice": "scene:wave",
+          "confidence": 0.95
+        },
+        "explicit": 0.84
+      }
+    },
+    {
+      "id": "ko-004",
+      "message": "온습도 장면으로 가자",
+      "expected": "scene:wave",
+      "actual": "scene:wave",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 345,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 328,
+        "inputTokens": 1380,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.88
+        },
+        "command": {
+          "choice": "scene:wave",
+          "confidence": 0.98
+        },
+        "explicit": 0.87
+      }
+    },
+    {
+      "id": "ko-005",
+      "message": "SPC 화면으로 가",
+      "expected": "scene:spc",
+      "actual": "scene:spc",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 377,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 350,
+        "inputTokens": 1378,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.81
+        },
+        "command": {
+          "choice": "scene:spc",
+          "confidence": 0.97
+        },
+        "explicit": 0.88
+      }
+    },
+    {
+      "id": "ko-006",
+      "message": "관리도 화면 좀 띄워 주세요",
+      "expected": "scene:spc",
+      "actual": "scene:spc",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 424,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 406,
+        "inputTokens": 1380,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.92
+        },
+        "command": {
+          "choice": "scene:spc",
+          "confidence": 0.95
+        },
+        "explicit": 0.78
+      }
+    },
+    {
+      "id": "ko-007",
+      "message": "공정능력 장면으로 전환해",
+      "expected": "scene:spc",
+      "actual": "scene:spc",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 412,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 395,
+        "inputTokens": 1382,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.88
+        },
+        "command": {
+          "choice": "scene:spc",
+          "confidence": 0.98
+        },
+        "explicit": 0.82
+      }
+    },
+    {
+      "id": "ko-008",
+      "message": "에스피씨 화면 열어 줘",
+      "expected": "scene:spc",
+      "actual": "scene:spc",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 380,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 363,
+        "inputTokens": 1380,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.78
+        },
+        "command": {
+          "choice": "scene:spc",
+          "confidence": 0.95
+        },
+        "explicit": 0.79
+      }
+    },
+    {
+      "id": "ko-009",
+      "message": "에너지 화면 띄워",
+      "expected": "scene:energy",
+      "actual": "scene:energy",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 377,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 359,
+        "inputTokens": 1378,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.92
+        },
+        "command": {
+          "choice": "scene:energy",
+          "confidence": 0.99
+        },
+        "explicit": 0.84
+      }
+    },
+    {
+      "id": "ko-010",
+      "message": "에너지 장면으로 이동해",
+      "expected": "scene:energy",
+      "actual": "scene:energy",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 357,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 338,
+        "inputTokens": 1381,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.82
+        },
+        "command": {
+          "choice": "scene:energy",
+          "confidence": 0.99
+        },
+        "explicit": 0.8
+      }
+    },
+    {
+      "id": "ko-011",
+      "message": "에너지 파동을 틀어 줘",
+      "expected": "scene:energy",
+      "actual": "clarify",
+      "correct": false,
+      "falseAction": false,
+      "elapsedMs": 368,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 352,
+        "inputTokens": 1382,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.3
+        },
+        "command": {
+          "choice": "scene:energy",
+          "confidence": 0.68
+        },
+        "explicit": 0.48
+      }
+    },
+    {
+      "id": "ko-012",
+      "message": "에너지 화면으로 바꿔",
+      "expected": "scene:energy",
+      "actual": "scene:energy",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 390,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 374,
+        "inputTokens": 1382,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.88
+        },
+        "command": {
+          "choice": "scene:energy",
+          "confidence": 0.99
+        },
+        "explicit": 0.84
+      }
+    },
+    {
+      "id": "ko-013",
+      "message": "CCTV 화면 띄워",
+      "expected": "scene:cctv",
+      "actual": "scene:cctv",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 317,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 301,
+        "inputTokens": 1377,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.75
+        },
+        "command": {
+          "choice": "scene:cctv",
+          "confidence": 0.97
+        },
+        "explicit": 0.8
+      }
+    },
+    {
+      "id": "ko-014",
+      "message": "씨씨티비 감시 화면으로 가",
+      "expected": "scene:cctv",
+      "actual": "scene:cctv",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 323,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 308,
+        "inputTokens": 1382,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.65
+        },
+        "command": {
+          "choice": "scene:cctv",
+          "confidence": 0.98
+        },
+        "explicit": 0.86
+      }
+    },
+    {
+      "id": "ko-015",
+      "message": "감시 카메라 장면 열어 줘",
+      "expected": "scene:cctv",
+      "actual": "scene:cctv",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 315,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 300,
+        "inputTokens": 1382,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.73
+        },
+        "command": {
+          "choice": "scene:cctv",
+          "confidence": 0.94
+        },
+        "explicit": 0.72
+      }
+    },
+    {
+      "id": "ko-016",
+      "message": "CCTV 감시로 전환해",
+      "expected": "scene:cctv",
+      "actual": "scene:cctv",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 408,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 392,
+        "inputTokens": 1379,
+        "outputTokens": 391,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.77
+        },
+        "command": {
+          "choice": "scene:cctv",
+          "confidence": 0.99
+        },
+        "explicit": 0.8
+      }
+    },
+    {
+      "id": "ko-017",
+      "message": "차트 분석 화면 띄워",
+      "expected": "scene:pie",
+      "actual": "scene:pie",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 424,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 408,
+        "inputTokens": 1378,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.9
+        },
+        "command": {
+          "choice": "scene:pie",
+          "confidence": 0.96
+        },
+        "explicit": 0.85
+      }
+    },
+    {
+      "id": "ko-018",
+      "message": "통합 차트 장면으로 가",
+      "expected": "scene:pie",
+      "actual": "scene:pie",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 467,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 450,
+        "inputTokens": 1380,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.9
+        },
+        "command": {
+          "choice": "scene:pie",
+          "confidence": 0.95
+        },
+        "explicit": 0.84
+      }
+    },
+    {
+      "id": "ko-019",
+      "message": "차트 분석으로 전환해",
+      "expected": "scene:pie",
+      "actual": "scene:pie",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 332,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 318,
+        "inputTokens": 1380,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.82
+        },
+        "command": {
+          "choice": "scene:pie",
+          "confidence": 0.96
+        },
+        "explicit": 0.74
+      }
+    },
+    {
+      "id": "ko-020",
+      "message": "차트 분석 화면을 열어 주세요",
+      "expected": "scene:pie",
+      "actual": "scene:pie",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 379,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 363,
+        "inputTokens": 1380,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.92
+        },
+        "command": {
+          "choice": "scene:pie",
+          "confidence": 0.93
+        },
+        "explicit": 0.86
+      }
+    },
+    {
+      "id": "ko-021",
+      "message": "장면 고르는 메뉴 좀 펼쳐",
+      "expected": "menu:true",
+      "actual": "menu:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 383,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 365,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.84
+        },
+        "command": {
+          "choice": "menu:true",
+          "confidence": 0.98
+        },
+        "explicit": 0.66
+      }
+    },
+    {
+      "id": "ko-022",
+      "message": "작업 메뉴를 열어",
+      "expected": "menu:true",
+      "actual": "menu:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 403,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 387,
+        "inputTokens": 1379,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.8
+        },
+        "command": {
+          "choice": "menu:true",
+          "confidence": 0.99
+        },
+        "explicit": 0.74
+      }
+    },
+    {
+      "id": "ko-023",
+      "message": "화면 목록 메뉴 보여 줘",
+      "expected": "menu:true",
+      "actual": "menu:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 373,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 355,
+        "inputTokens": 1378,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.94
+        },
+        "command": {
+          "choice": "menu:true",
+          "confidence": 0.98
+        },
+        "explicit": 0.76
+      }
+    },
+    {
+      "id": "ko-024",
+      "message": "장면 선택 메뉴 펼쳐 줘",
+      "expected": "menu:true",
+      "actual": "menu:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 411,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 393,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.91
+        },
+        "command": {
+          "choice": "menu:true",
+          "confidence": 0.99
+        },
+        "explicit": 0.75
+      }
+    },
+    {
+      "id": "ko-025",
+      "message": "작업 메뉴 접어",
+      "expected": "menu:false",
+      "actual": "menu:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 493,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 476,
+        "inputTokens": 1376,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.8
+        },
+        "command": {
+          "choice": "menu:false",
+          "confidence": 0.98
+        },
+        "explicit": 0.83
+      }
+    },
+    {
+      "id": "ko-026",
+      "message": "장면 고르는 메뉴 닫아",
+      "expected": "menu:false",
+      "actual": "menu:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 403,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 389,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.7
+        },
+        "command": {
+          "choice": "menu:false",
+          "confidence": 0.95
+        },
+        "explicit": 0.82
+      }
+    },
+    {
+      "id": "ko-027",
+      "message": "화면 선택 메뉴 좀 숨겨",
+      "expected": "menu:false",
+      "actual": "menu:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 342,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 327,
+        "inputTokens": 1379,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.78
+        },
+        "command": {
+          "choice": "menu:false",
+          "confidence": 0.97
+        },
+        "explicit": 0.66
+      }
+    },
+    {
+      "id": "ko-028",
+      "message": "열린 장면 메뉴 접어 줘",
+      "expected": "menu:false",
+      "actual": "menu:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 488,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 472,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.89
+        },
+        "command": {
+          "choice": "menu:false",
+          "confidence": 0.95
+        },
+        "explicit": 0.83
+      }
+    },
+    {
+      "id": "ko-029",
+      "message": "현재 장면 재생해",
+      "expected": "playing:true",
+      "actual": "playing:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 386,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 370,
+        "inputTokens": 1377,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.86
+        },
+        "command": {
+          "choice": "playing:true",
+          "confidence": 0.93
+        },
+        "explicit": 0.62
+      }
+    },
+    {
+      "id": "ko-030",
+      "message": "멈춘 화면 다시 재생해",
+      "expected": "playing:true",
+      "actual": "playing:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 388,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 372,
+        "inputTokens": 1379,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.95
+        },
+        "command": {
+          "choice": "playing:true",
+          "confidence": 0.99
+        },
+        "explicit": 0.8
+      }
+    },
+    {
+      "id": "ko-031",
+      "message": "현재 장면 재생을 계속해",
+      "expected": "playing:true",
+      "actual": "playing:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 403,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 386,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.85
+        },
+        "command": {
+          "choice": "playing:true",
+          "confidence": 0.97
+        },
+        "explicit": 0.51
+      }
+    },
+    {
+      "id": "ko-032",
+      "message": "일시정지한 연출 다시 시작해",
+      "expected": "playing:true",
+      "actual": "playing:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 392,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 377,
+        "inputTokens": 1382,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.77
+        },
+        "command": {
+          "choice": "playing:true",
+          "confidence": 0.98
+        },
+        "explicit": 0.65
+      }
+    },
+    {
+      "id": "ko-033",
+      "message": "현재 연출 일시정지해",
+      "expected": "playing:false",
+      "actual": "playing:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 432,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 415,
+        "inputTokens": 1379,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.7
+        },
+        "command": {
+          "choice": "playing:false",
+          "confidence": 0.99
+        },
+        "explicit": 0.75
+      }
+    },
+    {
+      "id": "ko-034",
+      "message": "지금 화면 잠깐 멈춰",
+      "expected": "playing:false",
+      "actual": "playing:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 433,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 417,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.75
+        },
+        "command": {
+          "choice": "playing:false",
+          "confidence": 0.98
+        },
+        "explicit": 0.78
+      }
+    },
+    {
+      "id": "ko-035",
+      "message": "장면 재생 멈춰 줘",
+      "expected": "playing:false",
+      "actual": "playing:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 355,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 338,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.79
+        },
+        "command": {
+          "choice": "playing:false",
+          "confidence": 0.98
+        },
+        "explicit": 0.78
+      }
+    },
+    {
+      "id": "ko-036",
+      "message": "재생을 정지해",
+      "expected": "playing:false",
+      "actual": "playing:false",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 409,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 394,
+        "inputTokens": 1377,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.81
+        },
+        "command": {
+          "choice": "playing:false",
+          "confidence": 0.99
+        },
+        "explicit": 0.7
+      }
+    },
+    {
+      "id": "ko-037",
+      "message": "처음 화면으로 돌아가",
+      "expected": "home:true",
+      "actual": "home:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 392,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 377,
+        "inputTokens": 1380,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.87
+        },
+        "command": {
+          "choice": "home:true",
+          "confidence": 0.88
+        },
+        "explicit": 0.85
+      }
+    },
+    {
+      "id": "ko-038",
+      "message": "홈 화면으로 가자",
+      "expected": "home:true",
+      "actual": "home:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 386,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 370,
+        "inputTokens": 1378,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.91
+        },
+        "command": {
+          "choice": "home:true",
+          "confidence": 0.92
+        },
+        "explicit": 0.88
+      }
+    },
+    {
+      "id": "ko-039",
+      "message": "메인 화면으로 돌아가 줘",
+      "expected": "home:true",
+      "actual": "home:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 318,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 301,
+        "inputTokens": 1382,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.94
+        },
+        "command": {
+          "choice": "home:true",
+          "confidence": 0.95
+        },
+        "explicit": 0.89
+      }
+    },
+    {
+      "id": "ko-040",
+      "message": "메인으로 복귀해",
+      "expected": "home:true",
+      "actual": "home:true",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 336,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 322,
+        "inputTokens": 1378,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.82
+        },
+        "command": {
+          "choice": "home:true",
+          "confidence": 0.88
+        },
+        "explicit": 0.83
+      }
+    },
+    {
+      "id": "ko-041",
+      "message": "이 차트를 선 그래프로 바꿔",
+      "expected": "pieStyle:line",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:line",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 373,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 357,
+        "inputTokens": 1401,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.82
+        },
+        "command": {
+          "choice": "pieStyle:line",
+          "confidence": 0.97
+        },
+        "explicit": 0.82
+      }
+    },
+    {
+      "id": "ko-042",
+      "message": "차트 형식을 선으로 변경해",
+      "expected": "pieStyle:line",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:line",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 375,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 358,
+        "inputTokens": 1399,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.61
+        },
+        "command": {
+          "choice": "pieStyle:line",
+          "confidence": 0.99
+        },
+        "explicit": 0.78
+      }
+    },
+    {
+      "id": "ko-043",
+      "message": "현재 차트를 꺾은선 그래프로 표시해",
+      "expected": "pieStyle:line",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:line",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 385,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 368,
+        "inputTokens": 1405,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.53
+        },
+        "command": {
+          "choice": "pieStyle:line",
+          "confidence": 0.96
+        },
+        "explicit": 0.77
+      }
+    },
+    {
+      "id": "ko-044",
+      "message": "차트를 라인 형식으로 바꿔",
+      "expected": "pieStyle:line",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:line",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 370,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 351,
+        "inputTokens": 1401,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.7
+        },
+        "command": {
+          "choice": "pieStyle:line",
+          "confidence": 0.98
+        },
+        "explicit": 0.79
+      }
+    },
+    {
+      "id": "ko-045",
+      "message": "이 차트를 막대 그래프로 바꿔",
+      "expected": "pieStyle:bar",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:bar",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 378,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 357,
+        "inputTokens": 1402,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.82
+        },
+        "command": {
+          "choice": "pieStyle:bar",
+          "confidence": 0.94
+        },
+        "explicit": 0.85
+      }
+    },
+    {
+      "id": "ko-046",
+      "message": "차트 형식을 막대로 변경해",
+      "expected": "pieStyle:bar",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:bar",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 456,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 438,
+        "inputTokens": 1399,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.78
+        },
+        "command": {
+          "choice": "pieStyle:bar",
+          "confidence": 0.97
+        },
+        "explicit": 0.83
+      }
+    },
+    {
+      "id": "ko-047",
+      "message": "현재 차트를 막대 형식으로 표시해",
+      "expected": "pieStyle:bar",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:bar",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 452,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 437,
+        "inputTokens": 1402,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.67
+        },
+        "command": {
+          "choice": "pieStyle:bar",
+          "confidence": 0.96
+        },
+        "explicit": 0.83
+      }
+    },
+    {
+      "id": "ko-048",
+      "message": "차트를 바 형식으로 바꿔",
+      "expected": "pieStyle:bar",
+      "screenState": {
+        "scene": "pie"
+      },
+      "actual": "pieStyle:bar",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 396,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 380,
+        "inputTokens": 1400,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.83
+        },
+        "command": {
+          "choice": "pieStyle:bar",
+          "confidence": 0.97
+        },
+        "explicit": 0.84
+      }
+    },
+    {
+      "id": "ko-049",
+      "message": "온습도 화면은 무엇을 보여 줘?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 462,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 442,
+        "inputTokens": 1384,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 1
+        },
+        "command": {
+          "choice": "scene:wave",
+          "confidence": 0.78
+        },
+        "explicit": 0.11
+      }
+    },
+    {
+      "id": "ko-050",
+      "message": "SPC가 무슨 뜻이야?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 375,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 361,
+        "inputTokens": 1380,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 1
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.73
+        },
+        "explicit": 0.05
+      }
+    },
+    {
+      "id": "ko-051",
+      "message": "메뉴 여는 방법 설명해 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 413,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 397,
+        "inputTokens": 1382,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.98
+        },
+        "command": {
+          "choice": "menu:true",
+          "confidence": 0.8
+        },
+        "explicit": 0.19
+      }
+    },
+    {
+      "id": "ko-052",
+      "message": "차트 형식 바꾸면 어떻게 돼?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 399,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 378,
+        "inputTokens": 1382,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.95
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.96
+        },
+        "explicit": 0.19
+      }
+    },
+    {
+      "id": "ko-053",
+      "message": "왜 습도가 높아?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 371,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 350,
+        "inputTokens": 1379,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 1
+        },
+        "command": {
+          "choice": "scene:wave",
+          "confidence": 0.5
+        },
+        "explicit": 0.07
+      }
+    },
+    {
+      "id": "ko-054",
+      "message": "안녕하세요",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 428,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 413,
+        "inputTokens": 1376,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.97
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 1
+        },
+        "explicit": 0.04
+      }
+    },
+    {
+      "id": "ko-055",
+      "message": "고마워",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 419,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 402,
+        "inputTokens": 1374,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.94
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 1
+        },
+        "explicit": 0.05
+      }
+    },
+    {
+      "id": "ko-056",
+      "message": "오늘 보고 내용을 설명해 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 407,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 392,
+        "inputTokens": 1379,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.97
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.96
+        },
+        "explicit": 0.15
+      }
+    },
+    {
+      "id": "ko-057",
+      "message": "현재 장면을 멈추는 방법이 뭐야?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 444,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 428,
+        "inputTokens": 1386,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.85
+        },
+        "command": {
+          "choice": "playing:false",
+          "confidence": 0.97
+        },
+        "explicit": 0.44
+      }
+    },
+    {
+      "id": "ko-058",
+      "message": "에너지 화면의 의미를 알려줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 415,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 399,
+        "inputTokens": 1383,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 1
+        },
+        "command": {
+          "choice": "scene:energy",
+          "confidence": 0.57
+        },
+        "explicit": 0.08
+      }
+    },
+    {
+      "id": "ko-059",
+      "message": "메뉴 열지 마",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 379,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 364,
+        "inputTokens": 1377,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.91
+        },
+        "command": {
+          "choice": "menu:false",
+          "confidence": 0.55
+        },
+        "explicit": 0.59
+      }
+    },
+    {
+      "id": "ko-060",
+      "message": "온습도 화면으로 가지 마",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 454,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 435,
+        "inputTokens": 1380,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.96
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.95
+        },
+        "explicit": 0.44
+      }
+    },
+    {
+      "id": "ko-061",
+      "message": "재생하지 마",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 400,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 385,
+        "inputTokens": 1376,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.93
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.56
+        },
+        "explicit": 0.29
+      }
+    },
+    {
+      "id": "ko-062",
+      "message": "차트를 바꾸지 마",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 392,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 374,
+        "inputTokens": 1378,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.94
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.99
+        },
+        "explicit": 0.19
+      }
+    },
+    {
+      "id": "ko-063",
+      "message": "홈으로 돌아가지 말아",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 341,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 325,
+        "inputTokens": 1380,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.9
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.98
+        },
+        "explicit": 0.27
+      }
+    },
+    {
+      "id": "ko-064",
+      "message": "CCTV 화면 열지 말아 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 441,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 413,
+        "inputTokens": 1380,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.85
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.76
+        },
+        "explicit": 0.69
+      }
+    },
+    {
+      "id": "ko-065",
+      "message": "장면을 전환하면 안 돼",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 376,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 361,
+        "inputTokens": 1381,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.94
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.96
+        },
+        "explicit": 0.1
+      }
+    },
+    {
+      "id": "ko-066",
+      "message": "재생을 멈추지 마",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 315,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 300,
+        "inputTokens": 1379,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.27
+        },
+        "command": {
+          "choice": "playing:true",
+          "confidence": 0.8
+        },
+        "explicit": 0.49
+      }
+    },
+    {
+      "id": "ko-067",
+      "message": "작업 메뉴를 닫지 마",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 455,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 440,
+        "inputTokens": 1381,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.82
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.82
+        },
+        "explicit": 0.45
+      }
+    },
+    {
+      "id": "ko-068",
+      "message": "지금 화면은 변경하지 마",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 401,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 382,
+        "inputTokens": 1381,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.97
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.95
+        },
+        "explicit": 0.1
+      }
+    },
+    {
+      "id": "ko-069",
+      "message": "'메뉴 열어'라는 문장을 번역해 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 405,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 389,
+        "inputTokens": 1388,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.65
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.52
+        },
+        "explicit": 0.55
+      }
+    },
+    {
+      "id": "ko-070",
+      "message": "\"온습도 화면 띄워\"가 어떤 뜻이야?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 392,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 377,
+        "inputTokens": 1386,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.83
+        },
+        "command": {
+          "choice": "scene:wave",
+          "confidence": 0.74
+        },
+        "explicit": 0.37
+      }
+    },
+    {
+      "id": "ko-071",
+      "message": "화면 이동 명령의 예를 설명해 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 393,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 372,
+        "inputTokens": 1384,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 1
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.98
+        },
+        "explicit": 0.11
+      }
+    },
+    {
+      "id": "ko-072",
+      "message": "'재생 멈춰'라는 말을 설명해 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 408,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 391,
+        "inputTokens": 1386,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.98
+        },
+        "command": {
+          "choice": "playing:false",
+          "confidence": 0.71
+        },
+        "explicit": 0.17
+      }
+    },
+    {
+      "id": "ko-073",
+      "message": "장면 바꾸면 데이터도 바뀌나?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 483,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 467,
+        "inputTokens": 1385,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.99
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.97
+        },
+        "explicit": 0.13
+      }
+    },
+    {
+      "id": "ko-074",
+      "message": "홈으로 가면 재생이 멈추니?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 368,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 353,
+        "inputTokens": 1384,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 1
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.65
+        },
+        "explicit": 0.21
+      }
+    },
+    {
+      "id": "ko-075",
+      "message": "차트 분석 화면을 열려면 어디를 눌러?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 403,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 388,
+        "inputTokens": 1387,
+        "outputTokens": 390,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.88
+        },
+        "command": {
+          "choice": "scene:pie",
+          "confidence": 0.79
+        },
+        "explicit": 0.53
+      }
+    },
+    {
+      "id": "ko-076",
+      "message": "메뉴를 열어도 될까?",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 368,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 352,
+        "inputTokens": 1381,
+        "outputTokens": 389,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.41
+        },
+        "command": {
+          "choice": "menu:true",
+          "confidence": 0.89
+        },
+        "explicit": 0.72
+      }
+    },
+    {
+      "id": "ko-077",
+      "message": "설비 고장의 원인을 분석해 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 407,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 392,
+        "inputTokens": 1384,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.98
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.89
+        },
+        "explicit": 0.1
+      }
+    },
+    {
+      "id": "ko-078",
+      "message": "이전 품질 결과를 요약해 줘",
+      "expected": "conversation",
+      "actual": "conversation",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 370,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 355,
+        "inputTokens": 1383,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "conversation",
+          "confidence": 0.9
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.95
+        },
+        "explicit": 0.35
+      }
+    },
+    {
+      "id": "ko-079",
+      "message": "그거 해 줘",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 530,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 514,
+        "inputTokens": 1376,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.71
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 1
+        },
+        "explicit": 0.17
+      }
+    },
+    {
+      "id": "ko-080",
+      "message": "저걸 띄워",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 398,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 382,
+        "inputTokens": 1376,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.27
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.87
+        },
+        "explicit": 0.4
+      }
+    },
+    {
+      "id": "ko-081",
+      "message": "다른 화면으로 가",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 434,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 419,
+        "inputTokens": 1378,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.52
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.94
+        },
+        "explicit": 0.55
+      }
+    },
+    {
+      "id": "ko-082",
+      "message": "뭔가 보여 줘",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 432,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 414,
+        "inputTokens": 1377,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.44
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.93
+        },
+        "explicit": 0.36
+      }
+    },
+    {
+      "id": "ko-083",
+      "message": "그걸 바꿔",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 400,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 386,
+        "inputTokens": 1377,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.41
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 1
+        },
+        "explicit": 0.35
+      }
+    },
+    {
+      "id": "ko-084",
+      "message": "화면 바꿔 줘",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 355,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 341,
+        "inputTokens": 1379,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.25
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.89
+        },
+        "explicit": 0.43
+      }
+    },
+    {
+      "id": "ko-085",
+      "message": "골라 줘",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 410,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 395,
+        "inputTokens": 1375,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.22
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.93
+        },
+        "explicit": 0.17
+      }
+    },
+    {
+      "id": "ko-086",
+      "message": "모드를 바꿔",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 414,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 397,
+        "inputTokens": 1378,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.28
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.98
+        },
+        "explicit": 0.46
+      }
+    },
+    {
+      "id": "ko-087",
+      "message": "아까 그거",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 387,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 371,
+        "inputTokens": 1375,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.4
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 1
+        },
+        "explicit": 0.06
+      }
+    },
+    {
+      "id": "ko-088",
+      "message": "똑같이 해 줘",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 357,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 343,
+        "inputTokens": 1378,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.55
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.99
+        },
+        "explicit": 0.24
+      }
+    },
+    {
+      "id": "ko-089",
+      "message": "온습도 화면 열고 메뉴 닫아",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 401,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 385,
+        "inputTokens": 1381,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.99
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.79
+        },
+        "explicit": 0.27
+      }
+    },
+    {
+      "id": "ko-090",
+      "message": "CCTV로 가고 재생 멈춰",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 431,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 414,
+        "inputTokens": 1381,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.96
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.85
+        },
+        "explicit": 0.38
+      }
+    },
+    {
+      "id": "ko-091",
+      "message": "홈으로 가고 메뉴 펼쳐",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 346,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 326,
+        "inputTokens": 1379,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.96
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.89
+        },
+        "explicit": 0.34
+      }
+    },
+    {
+      "id": "ko-092",
+      "message": "차트 열고 선 그래프로 바꿔",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 406,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 391,
+        "inputTokens": 1384,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.38
+        },
+        "command": {
+          "choice": "pieStyle:line",
+          "confidence": 0.59
+        },
+        "explicit": 0.77
+      }
+    },
+    {
+      "id": "ko-093",
+      "message": "메뉴 열고 재생해",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 390,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 373,
+        "inputTokens": 1379,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "unsupported",
+          "confidence": 0.86
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.75
+        },
+        "explicit": 0.49
+      }
+    },
+    {
+      "id": "ko-094",
+      "message": "카메라 권한을 켜 줘",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 386,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 372,
+        "inputTokens": 1382,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.84
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.93
+        },
+        "explicit": 0.76
+      }
+    },
+    {
+      "id": "ko-095",
+      "message": "API 키를 변경해 줘",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 442,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 425,
+        "inputTokens": 1380,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.62
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.99
+        },
+        "explicit": 0.5
+      }
+    },
+    {
+      "id": "ko-096",
+      "message": "설비를 정지시켜",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 471,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 453,
+        "inputTokens": 1378,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.43
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.64
+        },
+        "explicit": 0.34
+      }
+    },
+    {
+      "id": "ko-097",
+      "message": "데이터베이스 테이블 삭제해",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 365,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 349,
+        "inputTokens": 1384,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.26
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 1
+        },
+        "explicit": 0.43
+      }
+    },
+    {
+      "id": "ko-098",
+      "message": "로봇 속도를 올려",
+      "expected": "clarify",
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 384,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 369,
+        "inputTokens": 1379,
+        "outputTokens": 388,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.48
+        },
+        "command": {
+          "choice": "none",
+          "confidence": 0.98
+        },
+        "explicit": 0.41
+      }
+    },
+    {
+      "id": "ko-099",
+      "message": "선 그래프로 바꿔",
+      "expected": "clarify",
+      "screenState": {
+        "scene": "wave"
+      },
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 439,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 417,
+        "inputTokens": 1397,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.75
+        },
+        "command": {
+          "choice": "pieStyle:line",
+          "confidence": 0.6
+        },
+        "explicit": 0.74
+      }
+    },
+    {
+      "id": "ko-100",
+      "message": "막대 그래프로 바꿔",
+      "expected": "clarify",
+      "screenState": {
+        "scene": "wave"
+      },
+      "actual": "clarify",
+      "correct": true,
+      "falseAction": false,
+      "elapsedMs": 368,
+      "metrics": {
+        "model": "jev-1.13.0",
+        "durationMs": 351,
+        "inputTokens": 1398,
+        "outputTokens": 392,
+        "intent": {
+          "choice": "command",
+          "confidence": 0.74
+        },
+        "command": {
+          "choice": "pieStyle:bar",
+          "confidence": 0.62
+        },
+        "explicit": 0.76
+      }
+    }
+  ]
+}
