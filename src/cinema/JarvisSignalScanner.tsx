@@ -40,7 +40,8 @@ export function JarvisSignalScanner({feedStatus}:{feedStatus?:FeedPollSummary|nu
   const [reduced, setReduced] = useState(false);
   // Low-performance machines still the whole pedestal: SMIL spins and the orbiting spheres repaint
   // the drop-shadowed SVG every frame, which CSS alone cannot switch off.
-  const still = reduced || useLowPerformance();
+  const lowPerformance = useLowPerformance();
+  const still = reduced || lowPerformance;
   const [now,setNow]=useState<number|null>(null);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');

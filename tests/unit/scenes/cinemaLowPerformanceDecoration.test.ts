@@ -45,7 +45,7 @@ describe('low-performance decoration set', () => {
   });
   it('stills the scanner pedestal from the component, because SMIL spins cannot be stopped by CSS', () => {
     const source = readFileSync('src/cinema/JarvisSignalScanner.tsx', 'utf8');
-    expect(source).toContain('const still = reduced || useLowPerformance();');
+    expect(source).toMatch(/const lowPerformance = useLowPerformance\(\);\s*const still = reduced \|\| lowPerformance;/);
     expect(source).toContain('data-still={still}');
   });
   it('quarters the idle reactor cadence and rasters it at 1x on a slow machine', () => {

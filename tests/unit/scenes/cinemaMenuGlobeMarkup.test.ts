@@ -43,8 +43,10 @@ describe('collapsed chapter globe accessibility', () => {
     const html = renderToStaticMarkup(createElement(FilmChapterMenu, { active: null, disabled: false, onSelect() {}, menuOpen: true, onExpand() {}, layout: 'orbit' }));
     expect(html).toMatch(/<nav[^>]*data-menu-layout="orbit"/);
     // With the orbit ring open the globe stays visible as the fold-back control.
-    expect(html).toMatch(/<button[^>]*aria-label="메뉴 접기"[^>]*aria-expanded="true"/);
-    expect(html.match(/<button[^>]*aria-label="메뉴 접기"[^>]*>/)?.[0] ?? '').not.toContain('hidden=');
+    const globe = html.match(/<button[^>]*data-globe-control="true"[^>]*>[\s\S]*?<\/button>/)?.[0];
+    expect(globe).toContain('aria-expanded="true"');
+    expect(globe).toContain('>메뉴 닫기</span>');
+    expect(globe).not.toContain('hidden=');
   });
 
   it('retains the existing chapter buttons and default open ring behavior', () => {
@@ -73,7 +75,7 @@ describe('collapsed chapter globe accessibility', () => {
   it('raises the open orbit globe and its fold control above the ring and scene canvas', () => {
     const globeCss = readFileSync(new URL('../../../src/cinema/filmMenuGlobe.module.css', import.meta.url), 'utf8')
       .replace(/\s+/g, ' ');
-    expect(globeCss).toMatch(/\.shell:has\(\.expand\[aria-label=["']메뉴 접기["']\]\) \.layer\s*{[^}]*z-index:6/);
-    expect(globeCss).toMatch(/\.shell:has\(\.expand\[aria-label=["']메뉴 접기["']\]\) \.hit\s*{[^}]*z-index:7/);
+    expect(globeCss).toMatch(/\.shell:has\(\.expand\[aria-expanded=true\]:not\(\[hidden\]\)\) \.layer\s*{[^}]*z-index:6/);
+    expect(globeCss).toMatch(/\.shell:has\(\.expand\[aria-expanded=true\]:not\(\[hidden\]\)\) \.hit\s*{[^}]*z-index:7/);
   });
 });

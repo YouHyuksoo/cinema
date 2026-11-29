@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from 'react';
 import { FilmControls } from './FilmControls';
 import { FilmChapterMenu } from './FilmChapterMenu';
 import type { FilmPlayback } from './useFilmPlayback';
@@ -17,6 +17,20 @@ const dockIcon = (name: string, paths: ReactNode) => (
 function DockTime({ timeline }: Pick<FilmPlayback, 'timeline'>) {
   const { chapter, localTime } = useSyncExternalStore(timeline.subscribe, timeline.getPosition, timeline.getPosition);
   return <>{localTime.toFixed(1)} / {chapter.duration}초</>;
+}
+
+export interface FilmDockHandle { isOpen(): boolean; setOpen(open: boolean): void }
+
+/** Keep menu-only renders inside the dock while exposing the same controls to voice and screen commands. */
+export function FilmDockPanel({ player, camera, menuRef, mainRef }: {
+  player: FilmPlayback; camera: FilmCameraMode; menuRef: Ref<FilmDockHandle>; mainRef: RefObject<HTMLElement | null>;
+}) {
+  const [open, setOpen] = useState(false);
+  useImperativeHandle(menuRef, () => ({ isOpen: () => open, setOpen }), [open]);
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.dataset.menuOpen = String(open);
+  }, [mainRef, open]);
+  return <FilmDock player={player} camera={camera} menuOpen={open} onMenuOpenChange={setOpen} />;
 }
 
 export function FilmDock({ player, camera, menuOpen, onMenuOpenChange }: {
@@ -115,6 +129,8 @@ export function FilmDock({ player, camera, menuOpen, onMenuOpenChange }: {
             <span className={mobileStyles.actionLabel}>{expanded ? '설정 닫기' : '연출 설정'}</span>
           </button>}
         </div>
+        {menuOpen && player.menuLayout !== 'orbit' && <button type="button" className={mobileStyles.closeMenu}
+          aria-controls="film-dock-panel" aria-expanded={menuOpen} onClick={collapseMenu}>메뉴 닫기</button>}
       </div>
       </div>
       </div>

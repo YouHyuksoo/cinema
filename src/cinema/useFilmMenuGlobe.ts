@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEve
 import { cornerInstrumentCenter, clampGlobeCenter, drawSoccerSphere, GLOBE_REST_SCALE, GLOBE_TIGHT_MAX_WIDTH, globeDiameter, turbineOrbMetrics, globeFaceSize, globeMomentumStep, globePose, globeRestingCenter,
   isGlobeDrag, mixMenuPose, soccerHexScreenPoses, sphereSpinAngle, type MenuPose,
   type Point } from './filmMenuGlobe';
-import { orbitPose, orbitRadius, ringPose, type MenuLayout } from './filmMenuRing';
+import { orbitGeometry, orbitPose, orbitRadius, ringPose, RING_TILE_SPACE, type MenuLayout } from './filmMenuRing';
 import { shockEnvelope, SHOCK_ATTRIBUTE } from './reactorMenuShock';
 import { applyPerformanceMode, isLowPerformance } from './filmPerformanceMode';
 
@@ -17,7 +17,9 @@ type GlobeActions = {
   cancel(pointerId: number): void;
   blockClick(): boolean;
 };
-const DURATION = 650;
+const DURATION = 280;
+const faceTransform = (pose: MenuPose) =>
+  `translate(-50%,-50%) translate3d(${pose.x}px,${pose.y}px,${pose.z}px) rotateY(${pose.yaw}deg) rotateX(${pose.pitch ?? 0}deg) scale(${pose.scale})`;
 
 /** RAF owns transforms; React only changes accessibility at phase boundaries. */
 export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
@@ -46,13 +48,15 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
     const ORBIT_SPHERE_SCALE = .66;
     let ballScale = 1, ballScaleFrom = 1;
     const sphereScale = () => orbit && (currentPhase !== 'closed' || input.menuOpen) ? ballScale : restScale();
-    let raf = 0, previousTime: number | null = null, elapsed = 0, angle = 0;
+    let raf = 0, previousTime: number | null = null, morphStarted = 0, angle = 0;
+    let morphTarget: MenuPose[] = [];
+    let flights: Animation[] = [];
     let current: MenuPose[] = [], from: MenuPose[] = [], ringTarget: MenuPose[] = [];
-    let ringOrigin = { x: 0, y: 0 }, rect = element.getBoundingClientRect();
+    let rect = element.getBoundingClientRect();
     let viewport = { width: window.innerWidth, height: window.innerHeight };
     let diameter = 240, faceHeight = 50, radius = 0, faceScale = 0;
-    let dockX: number | null = null;
-    let dockY: number | null = null, manuallyPlaced = false;
+    let orbitShape = orbitGeometry(viewport.width, viewport.height, orbitRadius(diameter));
+    let manuallyPlaced = false;
     let globeCenter = globeRestingCenter(viewport, diameter);
     let perspective = { ...globeCenter }, fromPerspective = { ...globeCenter };
     let momentum = { x: 0, y: 0 };
@@ -77,14 +81,11 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
     const unitFace = globeFaceSize(count, 1);
 
     const stageCenter = () => ({ x: rect.left + rect.width / 2,
-      y: rect.top + rect.height * (short.matches ? .36 : .4) });
+      y: rect.top + rect.height * .4 });
     const ringPerspective = () => orbit ? { ...globeCenter } : { x: rect.left + rect.width / 2, y: rect.top + rect.height * .45 };
-    const mobileSpread = () => viewport.width <= 680 ? { x: Math.max(0, Math.min(28, viewport.width / 2 - orbitRadius(diameter) - 46)),
-      y: Math.max(0, Math.min(100, viewport.height / 2 - orbitRadius(diameter) - 78)) } : { x: 0, y: 0 };
     /** Pull the globe inward so its orbit ring (plus tiles and the readout below) stays on screen. */
     const orbitCenterFor = (center: Point): Point => {
-      const spread = mobileSpread();
-      const marginX = orbitRadius(diameter) + spread.x + 46, marginY = orbitRadius(diameter) + spread.y + 56;
+      const marginX = orbitRadius(diameter) + orbitShape.spreadX + 46, marginY = orbitRadius(diameter) + orbitShape.extraY + orbitShape.spreadY + 56;
       return { x: viewport.width < marginX * 2 ? viewport.width / 2 : Math.max(marginX, Math.min(viewport.width - marginX, center.x)),
         y: viewport.height < marginY * 2 + 44 ? viewport.height / 2 : Math.max(marginY, Math.min(viewport.height - marginY - 44, center.y)) };
     };
@@ -94,8 +95,9 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
       return { scale: hexHeight / Math.max(1, faceHeight), localY: (hex?.offsetTop ?? 0) + hexHeight / 2 - buttonHeight / 2 };
     };
     const orbitPoses = (center: Point): MenuPose[] => Array.from({ length: count }, (_, index) => {
-      const pose = orbitPose(index, input.turn, count, orbitRadius(diameter)), face = orbitFace(index);
-      if (index % 2 === 0) { const spread = mobileSpread(); pose.x += Math.cos(pose.angle) * spread.x; pose.y += Math.sin(pose.angle) * spread.y; }
+      const pose = orbitPose(index, input.turn, count, orbitRadius(diameter), orbitShape.aspect), face = orbitFace(index);
+      pose.x += Math.cos(pose.angle) * pose.tooth * orbitShape.spreadX;
+      pose.y += Math.sin(pose.angle) * (pose.tooth * orbitShape.extraY + (pose.tooth === 1 ? orbitShape.spreadY : 0));
       return { x: center.x + pose.x, y: center.y + pose.y + face.localY * pose.scale, z: 0, yaw: 0, pitch: 0,
         scale: face.scale * pose.scale, opacity: pose.opacity };
     });
@@ -103,13 +105,8 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
       rect = element.getBoundingClientRect();
       const previousViewport = viewport;
       viewport = { width: window.innerWidth, height: window.innerHeight };
-      // Rest axis: the top signal bay's centerline (FilmMenuCubeView publishes it while the strip
-      // is docked). Small screens hide that bay, so the sphere keeps its corner there.
-      const signalAxis = Number.parseFloat(document.documentElement.style.getPropertyValue('--hatchery-signal-cx'));
-      dockX = viewport.width > GLOBE_TIGHT_MAX_WIDTH && Number.isFinite(signalAxis) ? signalAxis : null;
-      const turbine = document.querySelector<HTMLElement>('[data-turbine-hub]')?.getBoundingClientRect();
-      dockY = turbine && turbine.height > 0 ? turbine.top + turbine.height / 2 : null;
       diameter = globeDiameter(viewport.width, viewport.height);
+      orbitShape = orbitGeometry(viewport.width, viewport.height, orbitRadius(diameter));
       faceHeight = short.matches ? 43 : 50;
       radius = diameter / (2 + unitFace);
       faceScale = faceHeight > 0 ? unitFace * radius / faceHeight : 0;
@@ -126,7 +123,7 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
       root.setProperty('--hatchery-orb-scale', orb.scale.toFixed(4));
       root.setProperty('--hatchery-orb-open-scale', orb.openScale.toFixed(4));
     };
-    const globe = () => {
+    const globe = (center = globeCenter) => {
       const sized = restScale();
       const visual = diameter * sized;
       const hexes = soccerHexScreenPoses(visual / 2, angle);
@@ -135,7 +132,7 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
         const pose = hexes[index] ?? globePose(index, count, radius * sized, angle);
         return {
           ...pose,
-          x: globeCenter.x + pose.x, y: globeCenter.y + pose.y,
+          x: center.x + pose.x, y: center.y + pose.y,
           scale: tile * (.55 + .45 * pose.scale),
         };
       });
@@ -146,9 +143,10 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
       return Array.from({ length: count }, (_, index) => {
         const ringButton = buttons.current[index];
         const hex = ringButton?.firstElementChild as HTMLElement | null;
-        const pose = ringPose(index, input.turn, count, Math.max(40, Math.min(430, rect.width / 2 - 36)));
+        const pose = ringPose(index, input.turn, count, Math.max(40, Math.min(430, rect.width / 2 - 36)), Math.max(36, (rect.height - RING_TILE_SPACE) / 2));
         const buttonHeight = ringButton?.offsetHeight || (short.matches ? 63 : 70);
-        const localY = (hex?.offsetTop ?? 0) + faceHeight / 2 - buttonHeight / 2;
+        const hexHeight = hex?.offsetHeight || faceHeight;
+        const localY = (hex?.offsetTop ?? 0) + hexHeight / 2 - buttonHeight / 2;
         let x = pose.x, y = pose.y, z = pose.z, yaw = pose.yaw, scale = pose.scale, opacity = pose.opacity;
         if (capture && ringButton) {
           const css = getComputedStyle(ringButton), matrix = new DOMMatrixReadOnly(css.transform);
@@ -157,11 +155,8 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
           x = matrix.m41 + ringButton.offsetWidth / 2; y = matrix.m42 + buttonHeight / 2;
           z = matrix.m43; opacity = Number(css.opacity);
         }
-        const inner = hex ? new DOMMatrixReadOnly(getComputedStyle(hex).transform) : new DOMMatrixReadOnly();
-        const radians = yaw * Math.PI / 180;
-        return { x: origin.x + x + Math.sin(radians) * inner.m43 * scale,
-          y: origin.y + y + (localY + inner.m42) * scale,
-          z: z + Math.cos(radians) * inner.m43 * scale, yaw, pitch: 0, scale, opacity };
+        return { x: origin.x + x, y: origin.y + y + localY * scale,
+          z, yaw, pitch: 0, scale: scale * hexHeight / faceHeight, opacity };
       });
     };
     const publish = (value: Phase) => {
@@ -170,27 +165,22 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
     const setDragging = (value: boolean) => {
       overlay.dataset.dragging = String(value); button.dataset.dragging = String(value);
     };
-    const cacheRing = () => { ringTarget = ring(); ringOrigin = stageCenter(); };
-    const targetRing = () => {
-      if (orbit) return orbitPoses(orbitCenter);
-      const origin = stageCenter();
-      return ringTarget.map(pose => ({ ...pose, x: pose.x + origin.x - ringOrigin.x,
-        y: pose.y + origin.y - ringOrigin.y }));
-    };
+    const cacheRing = () => { ringTarget = ring(); };
+    const targetRing = () => ringTarget;
     const draw = () => {
-      current.forEach((pose, index) => {
+      if (currentPhase !== 'morphing') current.forEach((pose, index) => {
         const face = faces.current[index]; if (!face) return;
-        const transform = `translate(-50%,-50%) translate3d(${pose.x}px,${pose.y}px,${pose.z}px) rotateY(${pose.yaw}deg) rotateX(${pose.pitch ?? 0}deg) scale(${pose.scale})`;
+        const transform = faceTransform(pose);
         if (written.faces[index] !== transform) { face.style.transform = transform; written.faces[index] = transform; }
         const opacity = String(pose.opacity);
         if (written.opacity[index] !== opacity) { face.style.opacity = opacity; written.opacity[index] = opacity; }
       });
-      const spread = mobileSpread();
-      const orbitVars = `${globeCenter.x}px ${globeCenter.y}px ${orbitRadius(diameter)}px ${spread.x} ${spread.y}`;
+      const { spreadX, spreadY, extraY } = orbitShape;
+      const orbitVars = currentPhase === 'morphing' ? publishedOrbitVars : `${globeCenter.x}px ${globeCenter.y}px ${orbitRadius(diameter)}px ${spreadX} ${spreadY} ${extraY}`;
       if (nav && orbitVars !== publishedOrbitVars) {
         publishedOrbitVars = orbitVars;
         // The dock's action hub (a sibling of this menu) centres itself on the same values.
-        for (const [name, value] of [['--orbit-cx', `${globeCenter.x}px`], ['--orbit-cy', `${globeCenter.y}px`], ['--orbit-r', `${orbitRadius(diameter)}px`], ['--orbit-spread-x', `${spread.x}px`], ['--orbit-spread-y', `${spread.y}px`]]) {
+        for (const [name, value] of [['--orbit-cx', `${globeCenter.x}px`], ['--orbit-cy', `${globeCenter.y}px`], ['--orbit-r', `${orbitRadius(diameter)}px`], ['--orbit-spread-x', `${spreadX}px`], ['--orbit-spread-y', `${spreadY}px`], ['--orbit-extra-y', `${extraY}px`]]) {
           nav.style.setProperty(name, value); document.documentElement.style.setProperty(name, value);
         }
       }
@@ -223,33 +213,54 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
         raf = requestAnimationFrame(frame);
       }
     };
+    const cancelFlights = () => { flights.forEach(animation => animation.cancel()); flights = []; };
     const finish = () => {
-      if (orbit) ballScale = input.menuOpen ? ORBIT_SPHERE_SCALE : restScale();
-      current = input.menuOpen ? targetRing() : globe(); elapsed = 0;
+      cancelFlights();
+      if (orbit) {
+        if (currentPhase === 'morphing') globeCenter = { ...centerTo };
+        ballScale = input.menuOpen ? ORBIT_SPHERE_SCALE : restScale();
+      }
+      current = input.menuOpen ? targetRing() : globe();
       perspective = input.menuOpen ? ringPerspective() : { ...globeCenter };
       publish(input.menuOpen ? 'open' : 'closed'); draw();
+    };
+    const startMorph = () => {
+      cancelFlights();
+      morphTarget = input.menuOpen ? targetRing() : globe(orbit ? centerTo : globeCenter);
+      if (orbit) { centerFrom = { ...globeCenter }; ballScaleFrom = ballScale; }
+      publish('morphing');
+      if (reduced.matches) { finish(); return; }
+      morphStarted = performance.now();
+      from.forEach((pose, index) => {
+        const face = faces.current[index];
+        if (!face) return;
+        const to = morphTarget[index];
+        const flight = face.animate([
+          { transform: faceTransform(pose), opacity: pose.opacity },
+          { transform: faceTransform(to), opacity: to.opacity },
+        ], { duration: DURATION, easing: 'cubic-bezier(.3333,0,.6667,1)', fill: 'both' });
+        flight.startTime = morphStarted;
+        flights.push(flight);
+      });
+      draw(); schedule();
     };
     const frame = (time: number) => {
       raf = 0;
       const raw = previousTime === null ? 0 : time - previousTime, delta = Math.min(64, raw); previousTime = time;
-      // Only the ring morph positions tiles from the stage box; the folded globe and drags use viewport coordinates.
-      if (currentPhase === 'morphing') rect = element.getBoundingClientRect();
       if (pointer) {
         // Held or dragging: no spin, float or momentum. Grow to the hover size while pressed and
         // redraw once per frame instead of once per pointermove event.
         if (dragDirty) { perspective = { ...globeCenter }; current = orbit && input.menuOpen ? targetRing() : globe(); draw(); }
       } else if (currentPhase === 'morphing') {
-        elapsed += delta;
-        const progress = Math.min(1, elapsed / DURATION), eased = progress * progress * (3 - 2 * progress);
+        const progress = Math.max(0, Math.min(1, (time - morphStarted) / DURATION)), eased = progress * progress * (3 - 2 * progress);
         if (orbit) {
           // The globe itself travels between its corner and the orbit centre while the faces fly, growing to full size.
           globeCenter = { x: centerFrom.x + (centerTo.x - centerFrom.x) * eased, y: centerFrom.y + (centerTo.y - centerFrom.y) * eased };
           ballScale = ballScaleFrom + ((input.menuOpen ? ORBIT_SPHERE_SCALE : restScale()) - ballScaleFrom) * eased;
           rememberedCenter.current = input.menuOpen ? globeCenter : null;
         }
-        const target = input.menuOpen ? targetRing() : globe();
         const targetPerspective = input.menuOpen ? ringPerspective() : globeCenter;
-        current = from.map((pose, index) => mixMenuPose(pose, target[index], eased));
+        current = from.map((pose, index) => mixMenuPose(pose, morphTarget[index], eased));
         perspective = { x: fromPerspective.x * (1 - eased) + targetPerspective.x * eased,
           y: fromPerspective.y * (1 - eased) + targetPerspective.y * eased };
         if (progress >= 1) finish(); else draw();
@@ -321,7 +332,7 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
         measure(); cacheRing();
         if (next.menuOpen) {
           from = current.map(pose => ({ ...pose })); fromPerspective = { ...perspective };
-          elapsed = 0; previousTime = null;
+          startMorph();
         }
         return;
       }
@@ -330,36 +341,41 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
       const bob = Number(new DOMMatrixReadOnly(getComputedStyle(floating).transform).m42) || 0;
       from = current.map(pose => ({ ...pose, y: pose.y + bob }));
       fromPerspective = { x: perspective.x, y: perspective.y + bob };
-      input = next; elapsed = 0;
+      input = next;
       if (orbit) {
         // Open: settle the globe at full size and slide it to where the ring fits; close: back to the corner.
         centerFrom = { x: globeCenter.x, y: globeCenter.y };
-        ballScaleFrom = currentPhase === 'open' ? ORBIT_SPHERE_SCALE : restScale(); ballScale = ballScaleFrom;
+        ballScale = currentPhase === 'closed' ? restScale() : ballScale;
 
         orbitCenter = orbitCenterFor({ x: viewport.width / 2, y: viewport.height / 2 });
         if (!next.menuOpen) manuallyPlaced = false;
         centerTo = next.menuOpen ? orbitCenter : cornerInstrumentCenter(viewport, 'right');
         rememberedCenter.current = next.menuOpen ? orbitCenter : null;
         measure();
-        if (next.menuOpen) {
-          globeCenter = { ...orbitCenter }; centerFrom = { ...orbitCenter }; centerTo = { ...orbitCenter };
-          from = globe(); fromPerspective = { ...orbitCenter };
-        } else globeCenter = centerFrom;
+        globeCenter = centerFrom;
         cacheRing();
-        if (reduced.matches) { globeCenter = centerTo; finish(); } else { publish('morphing'); draw(); schedule(); }
+        startMorph();
         return;
       }
       if (!next.menuOpen) { rememberedCenter.current = null; manuallyPlaced = false; }
       measure(); cacheRing();
-      if (reduced.matches) finish(); else { publish('morphing'); draw(); schedule(); }
+      startMorph();
     };
     const resize = () => {
       const viewportChanged = viewport.width !== window.innerWidth || viewport.height !== window.innerHeight;
+      if (currentPhase === 'morphing' && !viewportChanged) {
+        const bounds = element.getBoundingClientRect();
+        if (bounds.x === rect.x && bounds.y === rect.y && bounds.width === rect.width && bounds.height === rect.height) return;
+      }
+      const previousCenter = globeCenter;
       if (viewportChanged) releaseActivePointer();
       measure();
       if (orbit) {
         if (viewportChanged) orbitCenter = orbitCenterFor({ x: viewport.width / 2, y: viewport.height / 2 });
-        if (input.menuOpen) {
+        if (currentPhase === 'morphing') {
+          globeCenter = previousCenter;
+          centerTo = input.menuOpen ? orbitCenter : cornerInstrumentCenter(viewport, 'right');
+        } else if (input.menuOpen) {
           // The open ring owns its centre. `measure()` re-docks the globe to its corner, which is right
           // while it is folded but would drag an open ring (and its eighteen tiles) off screen. The
           // docked axis is republished on every strip re-measure, not only on a viewport change.
@@ -379,7 +395,7 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
         perspective = ringPerspective(); current = targetRing(); draw();
       } else {
         from = current.map(pose => ({ ...pose })); fromPerspective = { ...perspective };
-        elapsed = 0; previousTime = null; schedule();
+        startMorph();
       }
     };
     const visibility = () => {
@@ -391,9 +407,14 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
       stopFrame(); momentum = { x: 0, y: 0 };
       if (reduced.matches) finish(); else schedule();
     };
-    measure(); cacheRing(); current = input.menuOpen ? targetRing() : globe();
+    measure();
+    if (orbit && input.menuOpen) {
+      orbitCenter = orbitCenterFor({ x: viewport.width / 2, y: viewport.height / 2 });
+      globeCenter = { ...orbitCenter }; ballScale = ORBIT_SPHERE_SCALE;
+    }
+    cacheRing(); current = input.menuOpen ? targetRing() : globe();
     perspective = input.menuOpen ? ringPerspective() : { ...globeCenter };
-    draw(); overlay.dataset.phase = currentPhase; button.dataset.phase = currentPhase; setDragging(false);
+    publish(currentPhase); draw(); setDragging(false);
     overlay.dataset.positioned='true';button.dataset.positioned='true';
     const observer = new ResizeObserver(resize); observer.observe(element);
     // Preview toggle mounts/unmounts the strip without a viewport resize: re-dock when the
@@ -401,6 +422,7 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
     // (the value guard skips them).
     let seenSignalAxis = document.documentElement.style.getPropertyValue('--hatchery-signal-cx');
     const axisWatch = new MutationObserver(() => {
+      if (window.innerWidth <= GLOBE_TIGHT_MAX_WIDTH) return;
       const value = document.documentElement.style.getPropertyValue('--hatchery-signal-cx');
       if (value === seenSignalAxis) return;
       seenSignalAxis = value;
@@ -411,14 +433,17 @@ export function useFilmMenuGlobe(menuOpen: boolean, turn: number, count: number,
     window.addEventListener('resize', resize); document.addEventListener('visibilitychange', visibility);
     reduced.addEventListener('change', preference); short.addEventListener('change', resize); schedule();
     return () => {
-      stopFrame(); releaseActivePointer(); observer.disconnect(); axisWatch.disconnect(); update.current = null; actions.current = null;
+      stopFrame(); cancelFlights(); releaseActivePointer(); observer.disconnect(); axisWatch.disconnect(); update.current = null; actions.current = null;
       delete overlay.dataset.positioned;delete button.dataset.positioned;
       window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', visibility);
       reduced.removeEventListener('change', preference); short.removeEventListener('change', resize);
     };
   }, [buttons, count, stage, layout]);
 
-  useLayoutEffect(() => { update.current?.({ menuOpen, turn }); }, [menuOpen, turn]);
+  useLayoutEffect(() => {
+    initial.current = { menuOpen, turn };
+    update.current?.(initial.current);
+  }, [menuOpen, turn, layout]);
   const events = {
     onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
       event.stopPropagation();

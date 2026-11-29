@@ -9,9 +9,9 @@ import { FILM_CHAPTERS } from '@/cinema/filmProgram';
 import type { FilmPlayback } from '@/cinema/useFilmPlayback';
 import type { FilmCameraMode } from '@/cinema/FilmCameraControls';
 
-function renderDock(preview: boolean, menuOpen: boolean) {
+function renderDock(preview: boolean, menuOpen: boolean, menuLayout: FilmPlayback['menuLayout'] = 'dock') {
   const timeline = createFilmTimeline();
-  const player = { timeline, scene: timeline.getScene(), ready: true,
+  const player = { timeline, scene: timeline.getScene(), ready: true, menuLayout,
     playing: true, factory: { manual: false } } as FilmPlayback;
   const camera = { preview } as FilmCameraMode;
   return renderToStaticMarkup(createElement(FilmDock, { player, camera, menuOpen, onMenuOpenChange() {} }));
@@ -74,11 +74,16 @@ describe('auto-collapsing scene dock', () => {
     expect(dockSource).not.toContain('<FilmMenuCube');
   });
 
-  it('folds by choosing a scene or Escape instead of a dedicated collapse control', () => {
-    const html = renderDock(false, true);
-    expect(html).not.toContain('aria-label="메뉴 축소"');
-    expect(html).not.toContain('하단 메뉴 닫기');
-    expect(html).toContain('aria-expanded="true"');
+  it.each(['dock', 'orbit'] as const)('shows one named close button only when the %s menu is expanded', layout => {
+    for (const preview of [true, false]) {
+      const closeButtons = (open: boolean) => (renderDock(preview, open, layout).match(/<button\b[^>]*>[\s\S]*?<\/button>/g) ?? [])
+        .filter(button => button.replace(/<[^>]+>/g, '').trim() === '메뉴 닫기');
+      expect(closeButtons(false)).toHaveLength(0);
+      const buttons = closeButtons(true);
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]).toContain('aria-controls="film-dock-panel"');
+      expect(buttons[0]).not.toMatch(/\b(hidden|disabled)=/);
+    }
   });
 
   it('registers one resolvable dock length for open, closed, mobile, short, and safe-area layouts', () => {

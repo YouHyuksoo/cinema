@@ -3,7 +3,8 @@ import { FilmChapterIcon } from './FilmChapterIcon';
 import { FILM_CHAPTERS, type FilmId } from './filmProgram';
 import styles from './film.module.css';
 import ringStyles from './filmMenuRing.module.css';
-import { menuPoseStyle, orbitPose, ringIndex, ringPose, type MenuLayout } from './filmMenuRing';
+import { menuPoseStyle, orbitGeometry, orbitPose, orbitRadius, ringDepth, ringIndex, ringPose, RING_TILE_SPACE, type MenuLayout } from './filmMenuRing';
+import { globeDiameter } from './filmMenuGlobe';
 import { useFilmMenuRing } from './useFilmMenuRing';
 import { FilmMenuGlobe } from './FilmMenuGlobeView';
 import { useFilmMenuGlobe } from './useFilmMenuGlobe';
@@ -23,7 +24,7 @@ export const FilmChapterMenu = memo(function FilmChapterMenu({ active, disabled,
   /** `dock`: tiles unfold into the bottom ring; `orbit`: tiles circle the globe where it floats. */
   layout?: MenuLayout;
 }) {
-  const { stage, turn, width, dragging, front, align, pointerActive, blockClick, events } = useFilmMenuRing(FILM_CHAPTERS.findIndex(chapter => chapter.id === active), FILM_CHAPTERS.length, disabled || !menuOpen);
+  const { stage, turn, width, height, dragging, front, align, pointerActive, blockClick, events } = useFilmMenuRing(FILM_CHAPTERS.findIndex(chapter => chapter.id === active), FILM_CHAPTERS.length, disabled || !menuOpen);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const globe = useFilmMenuGlobe(menuOpen, turn, FILM_CHAPTERS.length, stage, buttons, layout);
   useImperativeHandle(globeButtonRef, () => globe.control.current as HTMLButtonElement);
@@ -36,8 +37,13 @@ export const FilmChapterMenu = memo(function FilmChapterMenu({ active, disabled,
     }
   }, [menuOpen, globe.phase, onOpened]);
   const selected = FILM_CHAPTERS[front];
+  const radius = Math.max(40, Math.min(430, width / 2 - 36));
+  const depth = height > 0 ? Math.max(36, (height - RING_TILE_SPACE) / 2) : ringDepth(radius);
+  const aspect = layout === 'orbit' ? orbitGeometry(width, height, orbitRadius(globeDiameter(width, height))).aspect : 1;
   return (
-    <nav className={ringStyles.menu} data-menu-open={menuOpen} data-menu-phase={globe.phase} data-menu-layout={layout} aria-label="연출 장면 선택" onKeyDown={event => {
+    <nav className={ringStyles.menu} style={{ '--ring-height': `${ringDepth(radius) * 2 + RING_TILE_SPACE}px`,
+      '--ring-width': `${2 * radius}px`, '--ring-depth': `${2 * depth}px` } as CSSProperties}
+      data-menu-open={menuOpen} data-menu-phase={globe.phase} data-menu-layout={layout} aria-label="연출 장면 선택" onKeyDown={event => {
       if (disabled || ringBlocked || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault(); event.stopPropagation();
       const index = event.key === 'Home' ? 0 : event.key === 'End' ? FILM_CHAPTERS.length - 1
@@ -49,7 +55,7 @@ export const FilmChapterMenu = memo(function FilmChapterMenu({ active, disabled,
         onClickCapture={event => { if (ringBlocked || (event.detail > 0 && blockClick())) { event.preventDefault(); event.stopPropagation(); } }}>
       <div className={ringStyles.orbit} aria-hidden="true" />
       {FILM_CHAPTERS.map((chapter, index) => {
-        const pose = layout === 'orbit' ? orbitPose(index, turn, FILM_CHAPTERS.length, 1) : ringPose(index, turn, FILM_CHAPTERS.length, Math.max(40, Math.min(430, width / 2 - 36)));
+        const pose = layout === 'orbit' ? orbitPose(index, turn, FILM_CHAPTERS.length, 1, aspect) : ringPose(index, turn, FILM_CHAPTERS.length, radius, depth);
         const placement = menuPoseStyle(pose);
         return <button key={chapter.id} ref={element => { buttons.current[index] = element; }}
           type="button" className={`${styles.chapterButton} ${ringStyles.tile}`} data-front={index === front}

@@ -12,8 +12,8 @@
 .hit { position:fixed; inset:0; z-index:5; pointer-events:none; }
 .hit .expand { pointer-events:auto; }
 /* The open orbit globe is the visible fold control, so it must sit above the ring and scene canvas. */
-.shell:has(.expand[aria-label="메뉴 접기"]) .layer { z-index:6; }
-.shell:has(.expand[aria-label="메뉴 접기"]) .hit { z-index:7; }
+.shell:has(.expand[aria-expanded=true]:not([hidden])) .layer { z-index:6; }
+.shell:has(.expand[aria-expanded=true]:not([hidden])) .hit { z-index:7; }
 .float { position:absolute; inset:0; transform-style:preserve-3d; }
 .layer[data-phase=closed] .float,.shell:has(.layer[data-phase=closed]) .hit { animation:globeFloat 4.8s ease-in-out infinite; }
 @keyframes globeFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
@@ -63,6 +63,7 @@
   stroke:color-mix(in srgb,var(--film-accent-soft) 68%,transparent);
 }
 .face > svg:last-child { filter:drop-shadow(0 0 4px var(--film-accent)); }
+.layer[data-phase=morphing] .face,.layer[data-phase=morphing] .face > svg { filter:none; }
 .expand {
   position:fixed;
   z-index:5;
@@ -94,6 +95,8 @@
 .expand[data-phase=closed]::before { opacity:1; }
 .expand[data-dragging=true] { cursor:grabbing; }
 .expand[hidden] { display:none; }
+.expand[aria-expanded=true] { cursor:pointer; }
+.closeLabel { position:relative; padding:6px 12px; color:var(--film-ink); background:var(--film-bg); border:1px solid var(--film-accent); border-radius:18px; font:600 20px var(--font-korean),sans-serif; white-space:nowrap; pointer-events:none; }
 .expand:focus-visible { outline:2px solid var(--film-accent); outline-offset:5px; }
 @media(max-height:500px) { .face { width:38px; height:43px; } }
 @media(prefers-reduced-motion:reduce) { .expand::before { transition:none; } .layer[data-phase=closed] .ball,.layer[data-phase=closed] .float,.shell:has(.layer[data-phase=closed]) .hit { animation:none; } }

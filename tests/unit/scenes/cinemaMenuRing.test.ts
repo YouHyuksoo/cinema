@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ringIndex, nearestRingTurn, ringPose, dragRingTurn } from '@/cinema/filmMenuRing';
+import { ringIndex, nearestRingTurn, ringPose, orbitGeometry, orbitPose, dragRingTurn } from '@/cinema/filmMenuRing';
 
 describe('3D scene menu ring', () => {
   it('wraps both directions and repeated revolutions', () => {
@@ -21,9 +21,27 @@ describe('3D scene menu ring', () => {
     expect(front.scale).toBeGreaterThan(back.scale);
     expect(front.opacity).toBeGreaterThan(back.opacity);
     expect(front.y).toBeGreaterThan(back.y);
-    expect(front.y).toBe(36);
-    expect(back.y).toBe(-36);
+    expect(back.y).toBe(-front.y);
     expect(ringPose(1, 0, 16, 300).x).toBeGreaterThan(0);
+  });
+  it('spaces 19 selectable tiles along the ellipse, including at the narrow ends', () => {
+    const poses = Array.from({ length: 19 }, (_, i) => ringPose(i, 0, 19, 430));
+    for (const [i, pose] of poses.entries()) {
+      const next = poses[(i + 1) % poses.length];
+      expect(Math.hypot(next.x - pose.x, next.y - pose.y)).toBeGreaterThan(60);
+    }
+  });
+  it.each([ringPose, orbitPose])('graduates tile size equally on either side of the front, including between slots', pose => {
+    const scale = (i: number, turn: number) => pose(i, turn, 19, 300).scale;
+    for (const turn of [0, 1, 18]) {
+      expect(scale(turn, turn)).toBeGreaterThan(1.8);
+      expect(scale(turn, turn)).toBeGreaterThan(scale(turn + 1, turn) * 1.1);
+      for (let offset = 1; offset <= 9; offset++) {
+        expect(scale(turn + offset, turn)).toBeCloseTo(scale(turn - offset, turn));
+        expect(scale(turn + offset, turn)).toBeLessThan(scale(turn + offset - 1, turn));
+      }
+      expect(scale(turn, turn + .5)).toBeCloseTo(scale(turn + 1, turn + .5));
+    }
   });
   it('preserves geometry across full turns and bounds narrow layouts', () => {
     expect(ringPose(4, 0, 16, 300)).toEqual(ringPose(4, 16, 16, 300));
@@ -38,6 +56,18 @@ describe('3D scene menu ring', () => {
 });
 
 describe('orbit layout around the globe', () => {
+  it('spreads tiles along a single wide ellipse on a short landscape screen', () => {
+    const radius = 122;
+    const { aspect, spreadX, extraY } = orbitGeometry(844, 390, radius);
+    const poses = Array.from({ length: 19 }, (_, i) => orbitPose(i, 0, 19, radius, aspect));
+    expect(aspect).toBeGreaterThan(2);
+    for (const [i, pose] of poses.entries()) {
+      const next = poses[(i + 1) % poses.length];
+      expect(pose.tooth).toBe(1);
+      expect(Math.hypot((next.x - pose.x) * (1 + spreadX / radius), (next.y - pose.y) * (1 + extraY / radius))).toBeGreaterThan(44);
+    }
+    expect(orbitGeometry(390, 844, radius).aspect).toBe(1);
+  });
   it('places opaque tiles in a sawtooth around a tighter ring, front slot at twelve o\'clock', async () => {
     const { MENU_LAYOUTS, isMenuLayout, orbitPose, orbitRadius, ORBIT_INNER_SCALE, menuPoseStyle } = await import('@/cinema/filmMenuRing');
     expect(MENU_LAYOUTS.map(item => item.value)).toEqual(['dock', 'orbit']);
@@ -47,15 +77,15 @@ describe('orbit layout around the globe', () => {
     // The two nested radii stay: one wide circle needs far more room than the screen can spare.
     expect(ORBIT_INNER_SCALE).toBe(0.74);
     const front = orbitPose(3, 3, 16, 100);
-    expect(front.x).toBeCloseTo(0); expect(front.y).toBeCloseTo(-74); expect(front.scale).toBeCloseTo(1.44); expect(front.opacity).toBe(1);
+    expect(front.x).toBeCloseTo(0); expect(front.y).toBeCloseTo(-74); expect(front.opacity).toBe(1);
     const even = orbitPose(4, 3, 16, 100);
     expect(Math.hypot(even.x, even.y)).toBeCloseTo(100);
     const odd = orbitPose(5, 3, 16, 100);
     expect(Math.hypot(odd.x, odd.y)).toBeCloseTo(74);
     const opposite = orbitPose(11, 3, 16, 100);
-    expect(opposite.y).toBeCloseTo(74); expect(opposite.scale).toBeCloseTo(1.14);
+    expect(opposite.y).toBeCloseTo(74); expect(opposite.scale).toBeLessThan(front.scale);
     const quarter = orbitPose(7, 3, 16, 100);
-    expect(quarter.x).toBeCloseTo(74); expect(quarter.y).toBeCloseTo(0);
+    expect(quarter.x).toBeGreaterThan(0); expect(quarter.y).toBeGreaterThan(0);
     for (let index = 0; index < 16; index++) {
       const pose = orbitPose(index, 3, 16, 100);
       expect(Math.hypot(pose.x, pose.y)).toBeCloseTo(index % 2 === 0 ? 100 : 74);
@@ -70,7 +100,7 @@ describe('orbit layout around the globe', () => {
     expect('--orbit-tooth' in live && live['--orbit-tooth']).toBe('0.74');
     expect('--orbit-radius' in live).toBe(false);
     const css = readFileSync('src/cinema/filmMenuRing.module.css', 'utf8');
-    expect(css).toContain('var(--orbit-r,180px) * var(--orbit-tooth,1)');
+    expect(css).toContain('(var(--orbit-r,180px) + var(--orbit-spread-x,0px)) * var(--orbit-tooth,1)');
   });
 });
 

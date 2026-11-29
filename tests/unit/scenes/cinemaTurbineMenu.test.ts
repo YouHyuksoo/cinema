@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup as renderMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { FilmTurbineMenu } from '@/cinema/FilmTurbineMenu';
+import { playFilmTransitionSound } from '@/cinema/filmTransitionSound';
 import { runTurbineCommand } from '@/cinema/turbineCommands';
 import { ScreenObjectProvider } from '@/cinema/ScreenObjectContext';
 import { createScreenObjectRegistry } from '@/cinema/screenObjectRegistry';
@@ -76,7 +77,27 @@ describe('five-blade turbine commands', () => {
   it('plays the shared transition sound when the turbine expands', () => {
     const source = readFileSync('src/cinema/FilmTurbineMenu.tsx', 'utf8');
     expect(source).toContain("import { playFilmTransitionSound } from './filmTransitionSound'");
-    expect(source).toContain('if (next && !current) playFilmTransitionSound();');
+    expect(source).toMatch(/setOpen\(next\);\s*if \(next\) playFilmTransitionSound\(\);/);
+  });
+  it('restarts the same transition clip without opening an audio device in the click handler', () => {
+    const audioContext = vi.fn(class { constructor() { throw new Error('synchronous device initialization'); } });
+    const play = vi.fn().mockResolvedValue(undefined);
+    const audio = { currentTime: 0, play };
+    const player = vi.fn(class { constructor() { return audio; } });
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('Audio', player);
+    vi.stubGlobal('AudioContext', audioContext);
+    try {
+      playFilmTransitionSound();
+      audio.currentTime = .2;
+      playFilmTransitionSound();
+      expect(audioContext).not.toHaveBeenCalled();
+      expect(player).toHaveBeenCalledTimes(1);
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(audio.currentTime).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
   it('routes each command explicitly and never starts camera or voice on menu open', () => {
     const actions = { home: vi.fn(), briefing: vi.fn(), settings: vi.fn(), logout: vi.fn(), conversation: vi.fn() };

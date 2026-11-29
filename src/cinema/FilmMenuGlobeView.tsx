@@ -34,12 +34,14 @@ export function FilmMenuGlobe({ menuOpen, onExpand, onCollapse, layout = 'dock',
     {onExpand && <div className={styles.hit}>
       <button ref={controlRef} type="button" className={styles.expand}
         data-globe-control="true" {...events}
-        aria-label={menuOpen && layout === 'orbit' ? '메뉴 접기' : '하단 메뉴 펼치기'} aria-expanded={menuOpen} aria-controls="film-dock-panel"
+        aria-label={menuOpen && layout === 'orbit' ? undefined : '하단 메뉴 펼치기'} aria-expanded={menuOpen} aria-controls="film-dock-panel"
         hidden={menuOpen && layout !== 'orbit'} onClick={event => {
           event.stopPropagation();
           if (event.detail > 0 && blockClick()) { event.preventDefault(); return; }
           if (menuOpen) onCollapse?.(); else onExpand?.();
-        }} />
+        }}>
+        {menuOpen && layout === 'orbit' && <span className={styles.closeLabel}>메뉴 닫기</span>}
+      </button>
     </div>}
   </div>;
 }

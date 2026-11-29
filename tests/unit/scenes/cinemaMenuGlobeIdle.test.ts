@@ -19,10 +19,12 @@ describe('folded globe idle cost', () => {
     expect(rasters).toBeGreaterThan(200);
     expect(sphereSpinAngle(Number.NaN)).toBe(0);
   });
-  it('reads layout only while morphing, publishes orbit variables only when they change, and rasters only on a new spin', () => {
+  it('animates between measured endpoints without reading tile layout on every frame', () => {
     const source = readFileSync('src/cinema/useFilmMenuGlobe.ts', 'utf8');
-    expect(source).toContain("if (currentPhase === 'morphing') rect = element.getBoundingClientRect();");
-    expect(source).not.toMatch(/previousTime = time;\s*rect = element\.getBoundingClientRect\(\);/);
+    const frame = source.slice(source.indexOf('const frame ='), source.indexOf('actions.current = {'));
+    expect(frame).not.toMatch(/getBoundingClientRect|orbitPoses\(/);
+    expect(frame).toContain('time - morphStarted');
+    expect(source).toContain('face.animate(');
     expect(source).toContain('if (nav && orbitVars !== publishedOrbitVars) {');
     expect(source).toContain('const spin = sphereSpinAngle(angle);');
     expect(source).toContain('if (spin !== rasterSpin || bitmapSize !== rasterSize) {');

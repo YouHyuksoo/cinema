@@ -5,7 +5,8 @@ import { dragRingTurn, nearestRingTurn, ringIndex } from './filmMenuRing';
 
 export function useFilmMenuRing(active: number, count: number, disabled: boolean) {
   const stage = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(600);
+  const [size, setSize] = useState({ width: 600, height: 0 });
+  const { width, height } = size;
   const [position, setPosition] = useState({ active, turn: Math.max(0, active) });
   const [dragging, setDragging] = useState(false);
   const pointer = useRef<{ id: number; x: number; start: number; latest: number; moved: boolean } | null>(null);
@@ -28,7 +29,10 @@ export function useFilmMenuRing(active: number, count: number, disabled: boolean
   useEffect(() => {
     const element = stage.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => { if (entry.contentRect.width > 0) setWidth(entry.contentRect.width); });
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width > 0) setSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -37,12 +41,12 @@ export function useFilmMenuRing(active: number, count: number, disabled: boolean
     const current = pointer.current;
     if (!current || current.id !== event.pointerId) return;
     suppressClick.current = current.moved;
-    setTurn(Math.round(current.latest));
+    if (current.moved) setTurn(Math.round(current.latest));
     pointer.current = null;
     setDragging(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
-  return { stage, turn, width, dragging, front: ringIndex(turn, count), align,
+  return { stage, turn, width, height, dragging, front: ringIndex(turn, count), align,
     pointerActive: () => pointer.current !== null,
     blockClick: () => suppressClick.current,
     events: {
@@ -56,16 +60,20 @@ export function useFilmMenuRing(active: number, count: number, disabled: boolean
         const current = pointer.current;
         if (!current || current.id !== event.pointerId) return;
         const delta = event.clientX - current.x;
-        if (!current.moved && Math.abs(delta) < 7) return;
-        current.moved = true;
-        event.currentTarget.setPointerCapture(event.pointerId);
+        if (!current.moved) {
+          if (Math.abs(delta) < 7) return;
+          current.moved = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          setDragging(true);
+        }
         current.latest = dragRingTurn(current.start, delta, width, count);
-        setDragging(true);
         setTurn(current.latest);
       },
       onPointerUp: finish,
       onPointerCancel: finish,
-      onLostPointerCapture: finish,
+      onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => {
+        if (event.target === event.currentTarget) finish(event);
+      },
     },
   };
 }

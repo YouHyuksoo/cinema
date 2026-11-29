@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useFilmPlayback } from './useFilmPlayback';
-import { FilmDock } from './FilmDock';
+import { FilmDockPanel, type FilmDockHandle } from './FilmDock';
 import { FilmMenuCube } from './FilmMenuCubeView';
 import { FilmSceneSettings, FilmThemeSettings } from './FilmControls';
 import { FilmSettingsDialog } from './FilmSettingsDialog';
@@ -39,7 +39,8 @@ export function SignalFilm() {
   const camera = useFilmCamera();
   const cameraView = useRef(true);
   const [preview, setPreview] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menuDock = useRef<FilmDockHandle>(null);
+  const setMenuOpen = (open: boolean) => menuDock.current?.setOpen(open);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [objectInspectorOpen, setObjectInspectorOpen] = useState(false);
   const [objectInspectorError, setObjectInspectorError] = useState<string>();
@@ -68,7 +69,7 @@ export function SignalFilm() {
     closePreview() { camera.stop(); cameraView.current = false; setPreview(false); setMenuOpen(false); },
     enable() { player.environment.clear(); cameraView.current = true; setPreview(true); setMenuOpen(true); },
   };
-  const screenCommands = useScreenCommands({ registry: screenObjects, player, camera, menuOpen, settingsOpen, preview,
+  const screenCommands = useScreenCommands({ registry: screenObjects, player, camera, get menuOpen() { return menuDock.current?.isOpen() ?? false; }, settingsOpen, preview,
     menu: setMenuOpen, settings: setSettingsOpen, home(value) { cameraView.current = value; setPreview(value); },
     stopAll() { stopAllRef.current(); } });
   const turbine = useFilmTurbine(player,
@@ -123,7 +124,7 @@ export function SignalFilm() {
   }, [player.theme]);
 
   return <ScreenObjectProvider registry={screenObjects}>
-    <main ref={mainRef} className={styles.page} style={themeStyle} data-film-theme={player.theme} data-preview={preview} data-menu-open={menuOpen} data-menu-layout={player.menuLayout}>
+    <main ref={mainRef} className={styles.page} style={themeStyle} data-film-theme={player.theme} data-preview={preview} data-menu-open="false" data-menu-layout={player.menuLayout}>
       <div className={styles.screen}>
         <canvas ref={canvas} className={styles.canvas} role="img" aria-label={preview
           ? 'HATCHERY 메인 화면의 연속 공간 배경'
@@ -157,7 +158,7 @@ export function SignalFilm() {
         source={preview ? turbine.voice.source
           : turbine.voice.briefing?.scene === player.scene.chapter.id ? turbine.voice.briefing.source
             : `${player.scene.chapter.title} · ${player.feedStatus?.mode === 'server' ? '피드 데이터' : '시연 데이터'}`}/>
-      <FilmDock player={player} camera={cameraMode} menuOpen={menuOpen} onMenuOpenChange={setMenuOpen} />
+      <FilmDockPanel player={player} camera={cameraMode} menuRef={menuDock} mainRef={mainRef} />
       {preview && <FilmMenuCube onSelect={id => {
         if (id === 'voice') { playFilmTransitionSound(); setManagementPage('ai'); setManagementSection('voice'); aiSettingsOpenRef.current = true; setAiSettingsOpen(true); return; }
         if (id === 'system') { playFilmTransitionSound(); setSettingsOpen(true); return; }

@@ -10,12 +10,15 @@ export function FilmTurbineMenu({ ready, voiceActive, onCommand }: {
   ready: boolean; playing: boolean; voiceActive: boolean; onCommand(command: TurbineCommand): void;
 }) {
   const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
   const hub = useRef<HTMLButtonElement>(null);
   const controls = useId();
-  const setMenuOpen = useCallback((next: boolean) => setOpen(current => {
-    if (next && !current) playFilmTransitionSound();
-    return next;
-  }), []);
+  const setMenuOpen = useCallback((next: boolean) => {
+    if (next === openRef.current) return;
+    openRef.current = next;
+    setOpen(next);
+    if (next) playFilmTransitionSound();
+  }, []);
   useEffect(() => {
     const control = (event: Event) => setMenuOpen(Boolean((event as CustomEvent<boolean>).detail));
     window.addEventListener('cinema-turbine-menu', control);
