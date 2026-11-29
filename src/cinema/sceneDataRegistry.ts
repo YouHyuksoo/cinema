@@ -64,7 +64,7 @@ const production: SceneDataEntry<'production'> = {
     && listOf(data.lines, line => isText(line.id) && isText(line.label) && validateSceneObjectFields(PRODUCTION_LINE_FIELDS, line, { required: true }).ok)
     && (data.selectedId === undefined || data.selectedId === null || typeof data.selectedId === 'string')
     ? data as unknown as ProductionSnapshot : undefined,
-  patch: patchCollection<'production', 'lines'>('lines', SCENE_FIELDS.bars),
+  patch: patchCollection<'production', 'lines'>('lines', PRODUCTION_LINE_FIELDS),
 };
 
 const mounter: SceneDataEntry<'mounter'> = {

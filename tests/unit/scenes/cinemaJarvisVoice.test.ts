@@ -213,21 +213,21 @@ describe('HATCHERY value commands in the local voice hook', () => {
     applySceneObjects: vi.fn<(input: unknown) => SceneDataResult>(() => ({ ok: true, scene: 'bars', applied: 1, ignored: [] })) });
   it('applies a deterministic value command locally, speaks the result and then opens the scene', async () => {
     const open = vi.fn(), acts = actions(), voice = useJarvisVoice(open, { actions: acts });
-    await voice.start(); await voice.ask('라인 2 470으로');
+    await voice.start(); await voice.ask('마운터 1 로스율 0.4로');
     expect(fetch).not.toHaveBeenCalled();
     expect(acts.applySceneObjects).toHaveBeenCalledOnce();
     const patch = vi.mocked(acts.applySceneObjects).mock.calls[0][0] as { scene: string; source: string; objects: unknown[] };
-    expect(patch).toMatchObject({ scene: 'bars', source: 'hatchery', objects: [{ id: 'LINE-02', value: 470 }] });
-    expect(speak.mock.calls[0][0].text).toContain('470');
+    expect(patch).toMatchObject({ scene: 'bars', source: 'hatchery', objects: [{ id: 'M01-loss-rate', value: 0.4 }] });
+    expect(speak.mock.calls[0][0].text).toContain('0.4');
     expect(open).not.toHaveBeenCalled();
     speak.mock.calls[0][0].onend?.();
     expect(open).toHaveBeenCalledExactlyOnceWith('bars');
   });
   it('reports a rejected patch without navigating', async () => {
     const open = vi.fn(), acts = actions();
-    vi.mocked(acts.applySceneObjects).mockReturnValueOnce({ ok: false, scene: 'bars', reason: '일치하는 객체가 없습니다: LINE-02' } as never);
+    vi.mocked(acts.applySceneObjects).mockReturnValueOnce({ ok: false, scene: 'bars', reason: '일치하는 객체가 없습니다: M01-loss-rate' } as never);
     const voice = useJarvisVoice(open, { actions: acts });
-    await voice.start(); await voice.ask('라인 2 470으로');
+    await voice.start(); await voice.ask('마운터 1 로스율 0.4로');
     expect(speak.mock.calls[0][0].text).toContain('일치하는 객체가 없습니다');
     speak.mock.calls[0][0].onend?.();
     expect(open).not.toHaveBeenCalled();

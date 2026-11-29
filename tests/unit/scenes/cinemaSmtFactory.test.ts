@@ -76,7 +76,9 @@ describe('navigable five-line SMT factory', () => {
     expect(factoryCamera(smtFactoryState(24)).x).toBeGreaterThan(factoryCamera(smtFactoryState(8)).x + 900);
     const axes: (keyof InspectionCamera)[] = ['x', 'y', 'z', 'yaw', 'pitch', 'focal', 'near'];
     for (const start of [0, 16, 32]) {
-      for (const boundary of [3, 4, 6, 12, 14, 14.7, 16]) {
+      // The final aisle visit ends at 46s; it blends to overview instead of changing lines.
+      const boundaries = start === 32 ? [3, 4, 6, 12, 14, 18, 30, 32] : [3, 4, 6, 12, 14, 14.7, 16];
+      for (const boundary of boundaries) {
         const time = start + boundary;
         const before = factoryCamera(smtFactoryState(time - .00001));
         const at = factoryCamera(smtFactoryState(time));

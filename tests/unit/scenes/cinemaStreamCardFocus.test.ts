@@ -45,6 +45,8 @@ describe('Jarvis stream card focus', () => {
     expect(main.match(/onFocusCard={focusCard}/g)).toHaveLength(2);
     expect(main.match(/suspended={Boolean\(cardFocus\)}/g)).toHaveLength(2);
     expect(main).toContain('{cardFocus && <JarvisCardFocus');
-    expect(main.match(/data-card-title/g)).toHaveLength(4);
+    const alerts = readFileSync('src/cinema/JarvisTemperatureAlerts.tsx', 'utf8');
+    expect(main.match(/data-card-title/g)).toHaveLength(3);
+    expect(alerts).toContain('aria-label="온도 이탈 알림"');
   });
 });

@@ -44,6 +44,8 @@ describe('central HUD theme wiring', () => {
     const wave = source('JarvisWave.tsx');
     expect(wave).toContain('createFilmThemeContext');
     expect(wave).toContain('setTheme(theme)');
-    expect(wave).toContain('}, [audio, finish]);');
+    const dependencies = wave.match(/}, \[([^\]]*\baudio\b[^\]]*)\]\);/)?.[1].split(',').map(value => value.trim());
+    expect(dependencies).toContain('audio');
+    expect(dependencies).not.toContain('theme');
   });
 });

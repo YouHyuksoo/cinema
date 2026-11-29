@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveJarvisCommand, jarvisOverview } from '@/cinema/jarvisCommands';
 import { GET, POST } from '@/app/api/cinema/assistant/route';
 import { jarvisMainData } from '@/cinema/jarvisMainData';
 import type { FilmId } from '@/cinema/filmProgram';
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('Jarvis main commands and local endpoint', () => {
   it('summarizes production, process, quality and power while keeping temperature queries specific', () => {
@@ -66,6 +68,8 @@ describe('Jarvis main commands and local endpoint', () => {
     expect(resolveJarvisCommand(`${name}, 생산성을 어떻게 개선할까?`)).toBeNull();
   });
   it('keeps AI unconnected and handles unknown questions honestly without external calls', async () => {
+    vi.stubEnv('HATCHERY_CONFIG_PATH', 'tests/fixtures/absent-cinema-config.json');
+    vi.stubEnv('OPENAI_API_KEY', '');
     expect(await GET().json()).toMatchObject({ aiConfigured: false });
     const response = await POST(new Request('http://localhost:3000/api/cinema/assistant', {
       method: 'POST', body: JSON.stringify({ message: '일반 지식 질문' }) }));

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const source = readFileSync('src/cinema/useFilmMenuGlobe.ts', 'utf8');
+const source = readFileSync('src/cinema/useFilmMenuGlobe.ts', 'utf8').replace(/\r\n/g, '\n');
 
 describe('open orbit ring stays anchored', () => {
   it('re-centres the globe on every resize while the ring is open, not only on a viewport change', () => {

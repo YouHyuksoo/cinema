@@ -1,109 +1,115 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`film draw-call fingerprint > bars at 0.6s 1`] = `"2314 calls · 7b051ee51c310201557a93d49c8f2bf1228b5a6d"`;
+exports[`film draw-call fingerprint > bars at 0.6s 1`] = `"6558 calls · 2bc3ef5ccb7fa76e1ac6f520a3707c3d4c16a8f6"`;
 
-exports[`film draw-call fingerprint > bars at 17s 1`] = `"9442 calls · 32f4334653495bb030cf061069da7b82b9dc630e"`;
+exports[`film draw-call fingerprint > bars at 17s 1`] = `"7672 calls · 2b5b8cf4e205c5e8b8d1ddc6e62681d58cab66ec"`;
 
-exports[`film draw-call fingerprint > bars at 22s 1`] = `"9442 calls · fdaae65bf9aaaba0b88271ee61c14b1a3368c426"`;
+exports[`film draw-call fingerprint > bars at 22s 1`] = `"6558 calls · 3482ee993f7bb073c30c1e2db796687400c94e05"`;
 
-exports[`film draw-call fingerprint > cctv at 0.6s 1`] = `"1179 calls · 7d936fa808e4617a8648ff935ad38bf2609eeb7c"`;
+exports[`film draw-call fingerprint > cctv at 0.6s 1`] = `"1181 calls · 8cc89ea7867851d04920e24a9ed26fe320fe575e"`;
 
-exports[`film draw-call fingerprint > cctv at 20s 1`] = `"3954 calls · e4f834befc2b3de47bd96ec6695a4b6c06adcf32"`;
+exports[`film draw-call fingerprint > cctv at 20s 1`] = `"3956 calls · fc3e15a073a0f5e5a1c1413fc95a955877f89f0d"`;
 
-exports[`film draw-call fingerprint > cctv at 25s 1`] = `"4054 calls · 0fcd51b118a5a78e6ff85c55991ed71daae2c75b"`;
+exports[`film draw-call fingerprint > cctv at 25s 1`] = `"4056 calls · 8f50e37468cf72b9f14086aa47fee26d622e9527"`;
 
-exports[`film draw-call fingerprint > console at 0.6s 1`] = `"804 calls · 1f2a16146ca4cd8db80b443533cda2e8b36f0d60"`;
+exports[`film draw-call fingerprint > console at 0.6s 1`] = `"806 calls · b08effb89ae0b3d89280a801f468a125fcedd9dd"`;
 
-exports[`film draw-call fingerprint > console at 17s 1`] = `"2642 calls · 33405ca09b805c52bc76672313cb251490587366"`;
+exports[`film draw-call fingerprint > console at 17s 1`] = `"2644 calls · 68202f9993692c4672bd3dbae39425dd45e78d8f"`;
 
-exports[`film draw-call fingerprint > console at 22s 1`] = `"2599 calls · 9f32f28bb4baaa07fe5a82bf01f09fbbf98b7d69"`;
+exports[`film draw-call fingerprint > console at 22s 1`] = `"2601 calls · ba2acc89f317e08c7e35c50a2be92f7cad219712"`;
 
-exports[`film draw-call fingerprint > corners at 0.6s 1`] = `"251 calls · ce6856c2284e68652c800fbbba4dd426aba2dd28"`;
+exports[`film draw-call fingerprint > corners at 0.6s 1`] = `"253 calls · 498f5dce98b0b7f320e16741b3dd2c0af1fc4d4f"`;
 
-exports[`film draw-call fingerprint > corners at 34s 1`] = `"4816 calls · bbf8c077182c5f00402d0c8cf5dbf296293108e3"`;
+exports[`film draw-call fingerprint > corners at 34s 1`] = `"4818 calls · 1cd4bd18d3e247c16227f94680cb8e771e8c91d4"`;
 
-exports[`film draw-call fingerprint > corners at 39s 1`] = `"4816 calls · 716ed65c2af580427741e0abb7c255131a40abde"`;
+exports[`film draw-call fingerprint > corners at 39s 1`] = `"4818 calls · 39fcbe9a5fd99c17c419fdb4cd9ac7a2d23752f2"`;
 
-exports[`film draw-call fingerprint > energy at 0.6s 1`] = `"1577 calls · 3d20fcd4f3d5aaa9c34aade345fb819e0843ad87"`;
+exports[`film draw-call fingerprint > energy at 0.6s 1`] = `"1579 calls · cfa563ec80e4eae2a10a4ba805ec1722875b0c9e"`;
 
-exports[`film draw-call fingerprint > energy at 15s 1`] = `"1577 calls · 7582c59d7ecf4574259119e42f84ec91b334173a"`;
+exports[`film draw-call fingerprint > energy at 15s 1`] = `"1579 calls · 5d71ccd177e54564a9599a87fb60171052d263e7"`;
 
-exports[`film draw-call fingerprint > energy at 20s 1`] = `"2523 calls · a282425335b89374ad3a1055267e4b955a5ea80a"`;
+exports[`film draw-call fingerprint > energy at 20s 1`] = `"2525 calls · eaf4b094d47e62f400d90c4f27abfa23ef45f830"`;
 
-exports[`film draw-call fingerprint > gears at 0.6s 1`] = `"9125 calls · 8d2a10576cd9cf644b13e176e8f0221f6a8044bc"`;
+exports[`film draw-call fingerprint > gears at 0.6s 1`] = `"9127 calls · 864589945710c252c98ba507c857f6943f201746"`;
 
-exports[`film draw-call fingerprint > gears at 18s 1`] = `"12066 calls · 4be76d3a332eb0384eb43859da61388e4c7c0302"`;
+exports[`film draw-call fingerprint > gears at 18s 1`] = `"12068 calls · 59e65bbe130e307214aaf256a634e211d150a9f6"`;
 
-exports[`film draw-call fingerprint > gears at 23s 1`] = `"10645 calls · 4d6b7d591c3c9c792b2103a95830634ba52261c7"`;
+exports[`film draw-call fingerprint > gears at 23s 1`] = `"10647 calls · 6690bc58e2ffaabb1a8bcb12db22b7aa4e0d6020"`;
 
-exports[`film draw-call fingerprint > machine at 0.6s 1`] = `"6498 calls · 03f152c5a78a4af29b09db7f3556d588fe8145d5"`;
+exports[`film draw-call fingerprint > machine at 0.6s 1`] = `"6500 calls · b97e6e5645db4233cbae5a5f43d17bd4ad07019d"`;
 
-exports[`film draw-call fingerprint > machine at 13s 1`] = `"6671 calls · 56a8e6a2aa2ea0d6733e277167a64b4539b234dc"`;
+exports[`film draw-call fingerprint > machine at 13s 1`] = `"6673 calls · 20cbe16e373b7b7d3a45099cdae8948769934281"`;
 
-exports[`film draw-call fingerprint > machine at 18s 1`] = `"6654 calls · c85f6010101b0f8456e43883268e21672b3de151"`;
+exports[`film draw-call fingerprint > machine at 18s 1`] = `"6656 calls · b245deea2b426c211943973178a060a8595db64e"`;
 
-exports[`film draw-call fingerprint > network at 0.6s 1`] = `"4556 calls · 58102db3442e0cdba967efd5bdd70fe828aa0d45"`;
+exports[`film draw-call fingerprint > network at 0.6s 1`] = `"4558 calls · ac389f34f5f1620d1a74f49dcd4151b1fa240f51"`;
 
-exports[`film draw-call fingerprint > network at 15s 1`] = `"4778 calls · 8fedb7da457a597a0831ae5b04e562104a770e55"`;
+exports[`film draw-call fingerprint > network at 15s 1`] = `"4780 calls · 8fe93c546ba7cd4a79a02406781f5afe1a42ee95"`;
 
-exports[`film draw-call fingerprint > network at 20s 1`] = `"4778 calls · 1309628171c736bd5ca49f674ce52f00a79b2d58"`;
+exports[`film draw-call fingerprint > network at 20s 1`] = `"4780 calls · 9ebb2745c34f692ef77e62983e8f23bf852e2e1b"`;
 
-exports[`film draw-call fingerprint > oee at 0.6s 1`] = `"2339 calls · 683fc21d72044f72bab6977db403267b500f35f3"`;
+exports[`film draw-call fingerprint > oee at 0.6s 1`] = `"2340 calls · 7ae0334c8afd5ef90b46822a94fcea8c0bba6ab8"`;
 
-exports[`film draw-call fingerprint > oee at 3s 1`] = `"2339 calls · 257a8b253ffdd74a129a949c395e7fa4d4ac12fc"`;
+exports[`film draw-call fingerprint > oee at 3s 1`] = `"2340 calls · 8cea27f91697e87969ffd8d09c7544e280dba519"`;
 
-exports[`film draw-call fingerprint > oee at 8s 1`] = `"2339 calls · 459bd8a8f6d2ab46c85e14edeed29ee46da159a8"`;
+exports[`film draw-call fingerprint > oee at 8s 1`] = `"2340 calls · 6570ec49b0cd06e6b4756dce42d21f6ae4fe992b"`;
 
-exports[`film draw-call fingerprint > pie at 0.6s 1`] = `"2285 calls · e1b53aebe6925e1145ac325f3622a4473a7df635"`;
+exports[`film draw-call fingerprint > pie at 0.6s 1`] = `"2434 calls · c1cdfdbb6f87d29745f71a89c0ddb86c4e80f39e"`;
 
-exports[`film draw-call fingerprint > pie at 17s 1`] = `"5587 calls · 93d0211173aa182f1a0dcc187f7af5d22fe2360f"`;
+exports[`film draw-call fingerprint > pie at 17s 1`] = `"2364 calls · 17142ae627dccfe67e242138d621f08d334eb407"`;
 
-exports[`film draw-call fingerprint > pie at 22s 1`] = `"5587 calls · 8c6434d354c283296fc1f56e5242139212d49042"`;
+exports[`film draw-call fingerprint > pie at 22s 1`] = `"2923 calls · 704dcca08a63d402989527f8927a2d88b508b228"`;
 
-exports[`film draw-call fingerprint > product at 0.6s 1`] = `"37492 calls · 4404246fc20a015c5de155920b88c0a17d580c9d"`;
+exports[`film draw-call fingerprint > product at 0.6s 1`] = `"10474 calls · 5a1e2ee1e00f910c92c33636c8624bb1abd7fe87"`;
 
-exports[`film draw-call fingerprint > product at 17s 1`] = `"37630 calls · c050ba949b524b805531f17cd1895f0f3a1d9689"`;
+exports[`film draw-call fingerprint > product at 17s 1`] = `"10612 calls · 093e5d1832931060d25d4f9f1c5a70bd8b63d487"`;
 
-exports[`film draw-call fingerprint > product at 22s 1`] = `"37623 calls · ff70840595deb4f3148abe146ed5f07e37eb44c2"`;
+exports[`film draw-call fingerprint > product at 22s 1`] = `"10605 calls · 2ef465d731fccbdf56b4468de921c00dc1e952a6"`;
 
-exports[`film draw-call fingerprint > scan at 0.6s 1`] = `"4716 calls · 90c8726f8676b0f59e30f67300558e67737515d7"`;
+exports[`film draw-call fingerprint > scan at 0.6s 1`] = `"4718 calls · 86af85e2b1795745bea6ea6c217d32a2094577c5"`;
 
-exports[`film draw-call fingerprint > scan at 15s 1`] = `"5329 calls · cb0fe60f1914c7955f2e282e4ab6bf4fc8926442"`;
+exports[`film draw-call fingerprint > scan at 15s 1`] = `"5331 calls · cea7833419b5220061777291517137d14313d1ac"`;
 
-exports[`film draw-call fingerprint > scan at 20s 1`] = `"5398 calls · 80c43648d6f822a08ffcdca3315ff484869ae4f9"`;
+exports[`film draw-call fingerprint > scan at 20s 1`] = `"5400 calls · 619d3cbfafe62b045f15bdecef52c35d9567eef7"`;
 
-exports[`film draw-call fingerprint > spc at 0.6s 1`] = `"307 calls · ed532cdff883a98b3312716f20a73e85dd047107"`;
+exports[`film draw-call fingerprint > space3d at 0.6s 1`] = `"61 calls · e5fe978e8b1bd2c60052c70dcd3ba6431834e557"`;
 
-exports[`film draw-call fingerprint > spc at 30s 1`] = `"4878 calls · b8ea11b54b7f6bdd4fc661a5d55069c768f1f9cf"`;
+exports[`film draw-call fingerprint > space3d at 2s 1`] = `"61 calls · d5a7e608cc2692b3a7d10bc7d13728884ef7b6b4"`;
 
-exports[`film draw-call fingerprint > spc at 35s 1`] = `"4878 calls · 874ff33f9218a540edebf239087afdbd9f563165"`;
+exports[`film draw-call fingerprint > space3d at 7s 1`] = `"61 calls · 332d40587265973ba5851a1eef386d077f3103db"`;
 
-exports[`film draw-call fingerprint > trace at 0.6s 1`] = `"535 calls · 64291c0203d79820731b35eb2f12ae447a722fdf"`;
+exports[`film draw-call fingerprint > spc at 0.6s 1`] = `"3131 calls · 96b7ebdfc9563e994685c4934a4b13b892a2470a"`;
 
-exports[`film draw-call fingerprint > trace at 16s 1`] = `"3182 calls · dd87241a1a70723da12e6fb134cd49e31799d3d6"`;
+exports[`film draw-call fingerprint > spc at 30s 1`] = `"3173 calls · f276cac4de6d1ba064bc43c51f75a326bb1a0eab"`;
 
-exports[`film draw-call fingerprint > trace at 21s 1`] = `"3016 calls · b7eb459ac5686e63fa402aeb0cc492b7affba877"`;
+exports[`film draw-call fingerprint > spc at 35s 1`] = `"3019 calls · 6e588cc739d927b637ffd477c881c7ad2ea73f4e"`;
 
-exports[`film draw-call fingerprint > unfold at 0.6s 1`] = `"229 calls · 7217adb3298c2cb7d0a1422d2fbe481097724cf7"`;
+exports[`film draw-call fingerprint > trace at 0.6s 1`] = `"537 calls · 281d885393c89669c2cfb46ee4591d1d22da70e2"`;
 
-exports[`film draw-call fingerprint > unfold at 28s 1`] = `"7897 calls · 938d857b88ae0c5dd0a3ffb958b7936fee098672"`;
+exports[`film draw-call fingerprint > trace at 16s 1`] = `"3184 calls · 9ce070d2ecd0dd405de312b02a27c54daf5f100b"`;
 
-exports[`film draw-call fingerprint > unfold at 31.5s 1`] = `"7897 calls · 570bbf274921455d6ace7ea15e1e6e8c63c59766"`;
+exports[`film draw-call fingerprint > trace at 21s 1`] = `"3018 calls · db72a693e70993c4f4db56daf6824bf34cf30527"`;
 
-exports[`film draw-call fingerprint > visor at 0.6s 1`] = `"4851 calls · f4394588e1cd706a6d468f150122d5865b919dee"`;
+exports[`film draw-call fingerprint > unfold at 0.6s 1`] = `"231 calls · f355051da4c8d98ed66d494c8635d67e2c76d355"`;
 
-exports[`film draw-call fingerprint > visor at 1.5s 1`] = `"4851 calls · 516ffb7daa4530af024f9951a63a1491bfcc8176"`;
+exports[`film draw-call fingerprint > unfold at 28s 1`] = `"7899 calls · 3797e11521956cc2b3b614b0c9293b6e9d27432a"`;
 
-exports[`film draw-call fingerprint > visor at 6.5s 1`] = `"3571 calls · 919b9600e8c0adff2f6f5200cc9ffc0b6fb5f10d"`;
+exports[`film draw-call fingerprint > unfold at 31.5s 1`] = `"7899 calls · 049f18b6c03f89d8cfd36245db9ea60424587de8"`;
 
-exports[`film draw-call fingerprint > visorPan at 0.6s 1`] = `"3892 calls · a6d2dc28b1b9df59c9a747e5346875a07ea4ad79"`;
+exports[`film draw-call fingerprint > visor at 0.6s 1`] = `"4853 calls · d9e5ee3528de2b5b8fb571008ab8a0a22bbc9a16"`;
 
-exports[`film draw-call fingerprint > visorPan at 19s 1`] = `"4354 calls · 9a84644f4c5d578c50df02737d455e2ab723074e"`;
+exports[`film draw-call fingerprint > visor at 1.5s 1`] = `"4853 calls · 4a7fa92c59173d12750e0f2960d1f01f105c00be"`;
 
-exports[`film draw-call fingerprint > visorPan at 24s 1`] = `"4354 calls · b1ce210a017c212ebbe5c93da44167bdddeaaa4e"`;
+exports[`film draw-call fingerprint > visor at 6.5s 1`] = `"3594 calls · 75df601bb01eb0219ab682f3673b846eb7126be6"`;
 
-exports[`film draw-call fingerprint > wave at 0.6s 1`] = `"2061 calls · 65d75c9f642ed557375c8ae0b669383a7bc6917c"`;
+exports[`film draw-call fingerprint > visorPan at 0.6s 1`] = `"3894 calls · 8ca33f2d28c230f61f43b6280a30bc322aaf5732"`;
 
-exports[`film draw-call fingerprint > wave at 30s 1`] = `"9049 calls · 0ce07fa1da9e638b24671b11535389457720cdd6"`;
+exports[`film draw-call fingerprint > visorPan at 19s 1`] = `"4356 calls · a02cabf3c1bdf065610529b6c700efa1e0187891"`;
 
-exports[`film draw-call fingerprint > wave at 35s 1`] = `"9069 calls · 44f81e7981047c98f705ec0e6fd8ace4c02f5ed1"`;
+exports[`film draw-call fingerprint > visorPan at 24s 1`] = `"4356 calls · def7582a3c0bd0addb44689d34d8bab023a7e452"`;
+
+exports[`film draw-call fingerprint > wave at 0.6s 1`] = `"2063 calls · bf7254c88f4c7d9dafac3e2f6825be237fc2347f"`;
+
+exports[`film draw-call fingerprint > wave at 30s 1`] = `"11931 calls · 27bf5965191c06fc762197ac197f8da00b116cbc"`;
+
+exports[`film draw-call fingerprint > wave at 35s 1`] = `"61 calls · e7c27ccd2121a50954646fa9329d4348d0fef108"`;

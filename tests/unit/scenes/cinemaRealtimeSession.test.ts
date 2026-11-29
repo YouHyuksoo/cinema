@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JarvisRealtimeSession } from '@/cinema/jarvisRealtimeSession';
-import { DEFAULT_FILM_SCENE_DATA } from '@/cinema/filmSceneData';
-import type { SceneDataResult } from '@/cinema/sceneDataDocument';
 const startup = vi.hoisted(() => ({ stop: vi.fn(), finished: Promise.resolve() }));
 vi.mock('@/cinema/jarvisStartupSound', () => ({ JARVIS_STARTUP_MESSAGE: 'HATCHERY initializing.', playJarvisStartupSound: () => startup }));
 const stopTrack = vi.fn();
@@ -12,6 +10,19 @@ const channel = { readyState: 'open', send: vi.fn(), close: vi.fn(), onopen: nul
 const peer = { addTrack: vi.fn(), createDataChannel: () => channel, createOffer: async () => ({ sdp: 'v=0\r\nm=audio' }),
   setLocalDescription: vi.fn(), setRemoteDescription: vi.fn(), close: vi.fn(), ontrack: null, onconnectionstatechange: null, connectionState: 'new' };
 const callbacks = () => ({ phase: vi.fn(), message: vi.fn(), transcript: vi.fn(), analyser: vi.fn(), error: vi.fn(), chapter: vi.fn(), ended: vi.fn(), connection: vi.fn() });
+type ToolCall = { type: string; name: string; call_id: string; arguments: string };
+const control = (call_id: string, key: string, value: string): ToolCall => ({
+  type: 'function_call', name: 'control_screen', call_id, arguments: JSON.stringify({ action: 'set', key, value }),
+});
+const toolResponse = (...output: ToolCall[]) => ({ type: 'response.done', response: { status: 'completed', output } });
+async function deliver(event: unknown) {
+  channel.onmessage?.({ data: JSON.stringify(event) });
+  await vi.advanceTimersByTimeAsync(0);
+}
+function toolOutput(callId: string) {
+  const message = channel.send.mock.calls.map(([json]) => JSON.parse(json)).find(event => event.item?.call_id === callId);
+  return JSON.parse(message.item.output);
+}
 beforeEach(() => {
   vi.clearAllMocks(); vi.useFakeTimers(); media.mockResolvedValue(stream);
   startup.finished = Promise.resolve(); audioTrack.enabled = true;
@@ -81,41 +92,34 @@ describe('Realtime lifecycle', () => {
     const pending = session.start('cedar'); await Promise.resolve(); session.stop(); grant(stream); await pending;
     expect(stopTrack).toHaveBeenCalledOnce(); expect(fetch).not.toHaveBeenCalled();
   });
-  it('waits for audible output to finish before navigating and keeps the voice session connected', async () => {
-    const cb = callbacks(), session = new JarvisRealtimeSession(cb); await session.start('cedar');
-    const event = (data: unknown) => channel.onmessage?.({ data: JSON.stringify(data) });
-    event({ type: 'response.done', response: { status: 'completed', output: [{ type: 'function_call', name: 'open_scene', call_id: 'c1', arguments: '{"chapter":"spc"}' }] } });
-    expect(cb.chapter).not.toHaveBeenCalled();
-    event({ type: 'response.created', response: { id: 'ack' } });
-    event({ type: 'output_audio_buffer.started', response_id: 'ack' });
-    event({ type: 'output_audio_buffer.stopped' });
-    expect(cb.chapter).toHaveBeenCalledWith('spc');
+  it('executes the requested scene and keeps the microphone connected through acknowledgement', async () => {
+    const screen = vi.fn(async () => ({ ok: true, message: '열림' }));
+    const session = new JarvisRealtimeSession({ ...callbacks(), screen }); await session.start('cedar');
+    await deliver(toolResponse(control('c1', 'scene', 'spc')));
+    expect(screen).toHaveBeenCalledExactlyOnceWith({ action: 'set', key: 'scene', value: 'spc' });
+    await deliver({ type: 'output_audio_buffer.started', response_id: 'ack' });
+    await deliver({ type: 'output_audio_buffer.stopped', response_id: 'ack' });
+    expect(screen).toHaveBeenCalledOnce();
     expect(stopTrack).not.toHaveBeenCalled();
-    expect(cb.phase).toHaveBeenLastCalledWith('listening');
     session.stop(); expect(stopTrack).toHaveBeenCalledOnce();
   });
-  it('keeps the pending scene when acknowledgement audio is detected by the microphone', async () => {
-    const cb = callbacks(), session = new JarvisRealtimeSession(cb); await session.start('cedar');
-    const event = (data: unknown) => channel.onmessage?.({ data: JSON.stringify(data) });
-    event({ type: 'response.done', response: { status: 'completed', output: [{ type: 'function_call', name: 'open_scene', call_id: 'c1', arguments: '{"chapter":"wave"}' }] } });
-    event({ type: 'response.created', response: { id: 'ack-wave' } });
-    event({ type: 'output_audio_buffer.started', response_id: 'ack-wave' });
-    event({ type: 'input_audio_buffer.speech_started' });
-    event({ type: 'output_audio_buffer.stopped', response_id: 'ack-wave' });
-    expect(cb.chapter).toHaveBeenCalledExactlyOnceWith('wave');
+  it('does not repeat a scene action when the microphone picks up its acknowledgement', async () => {
+    const screen = vi.fn(async () => ({ ok: true, message: '열림' }));
+    const session = new JarvisRealtimeSession({ ...callbacks(), screen }); await session.start('cedar');
+    await deliver(toolResponse(control('c1', 'scene', 'wave')));
+    await deliver({ type: 'output_audio_buffer.started', response_id: 'ack-wave' });
+    await deliver({ type: 'input_audio_buffer.speech_started' });
+    await deliver({ type: 'output_audio_buffer.stopped', response_id: 'ack-wave' });
+    expect(screen).toHaveBeenCalledExactlyOnceWith({ action: 'set', key: 'scene', value: 'wave' });
     session.stop();
   });
-  it('opens a spoken scene command as soon as realtime transcription completes', async () => {
-    const cb = callbacks(), session = new JarvisRealtimeSession(cb); await session.start('cedar');
-    const event = (data: unknown) => channel.onmessage?.({ data: JSON.stringify(data) });
-    event({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'u1', transcript: '온습도 화면으로 전환해' });
-    expect(cb.chapter).toHaveBeenCalledExactlyOnceWith('wave');
-    event({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'echo', transcript: '온습도 화면으로 전환합니다' });
-    expect(cb.chapter).toHaveBeenCalledOnce();
-    event({ type: 'response.done', response: { status: 'completed', output: [{ type: 'function_call', name: 'open_scene', call_id: 'c1', arguments: '{"chapter":"wave"}' }] } });
-    event({ type: 'response.created', response: { id: 'ack-wave' } });
-    event({ type: 'output_audio_buffer.stopped', response_id: 'ack-wave' });
-    expect(cb.chapter).toHaveBeenCalledOnce();
+  it('opens the transcribed scene once even when the model repeats the command', async () => {
+    const screen = vi.fn(async () => ({ ok: true, message: '열림' }));
+    const session = new JarvisRealtimeSession({ ...callbacks(), screen }); await session.start('cedar');
+    await deliver({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'u1', transcript: '온습도 화면으로 전환해' });
+    expect(screen).toHaveBeenCalledExactlyOnceWith({ action: 'set', key: 'scene', value: 'wave' });
+    await deliver(toolResponse(control('same', 'scene', 'wave')));
+    expect(screen).toHaveBeenCalledOnce();
     session.stop();
   });
   it('executes spoken main and settings menu commands without waiting for a model tool call', async () => {
@@ -132,32 +136,39 @@ describe('Realtime lifecycle', () => {
   it('does not execute the same screen action again when the model repeats the locally handled command', async () => {
     const screen = vi.fn(async () => ({ ok: true, message: '적용 완료' }));
     const session = new JarvisRealtimeSession({ ...callbacks(), screen }); await session.start('cedar');
-    channel.onmessage?.({ data: JSON.stringify({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'u1', transcript: '상단 지표 스크롤 멈춰' }) });
+    channel.onmessage?.({ data: JSON.stringify({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'u1', transcript: '연출 설정 열어줘' }) });
     await Promise.resolve(); await Promise.resolve();
     channel.onmessage?.({ data: JSON.stringify({ type: 'response.done', response: { status: 'completed', output: [
-      { type: 'function_call', name: 'control_screen', call_id: 'same-1', arguments: JSON.stringify({ action: 'set', key: 'metricsScroll', value: 'false' }) },
+      { type: 'function_call', name: 'control_screen', call_id: 'same-1', arguments: JSON.stringify({ action: 'set', key: 'settings', value: 'true' }) },
     ] } }) });
     await Promise.resolve(); await Promise.resolve();
-    expect(screen).toHaveBeenCalledExactlyOnceWith({ action: 'set', key: 'metricsScroll', value: 'false' });
+    expect(screen).toHaveBeenCalledExactlyOnceWith({ action: 'set', key: 'settings', value: 'true' });
     session.stop();
   });
-  it('does not navigate when a pre-tool spoken preamble ends before the tool acknowledgement', async () => {
-    const cb = callbacks(), session = new JarvisRealtimeSession(cb); await session.start('cedar');
-    const event = (data: unknown) => channel.onmessage?.({ data: JSON.stringify(data) });
-    event({ type: 'output_audio_buffer.started', response_id: 'preamble' });
-    event({ type: 'response.done', response: { status: 'completed', output: [{ type: 'function_call', name: 'open_scene', call_id: 'c1', arguments: '{"chapter":"spc"}' }] } });
-    event({ type: 'output_audio_buffer.stopped', response_id: 'preamble' });
-    expect(cb.chapter).not.toHaveBeenCalled(); session.stop();
+  it('rejects the retired open_scene tool even after its spoken preamble ends', async () => {
+    const cb = callbacks(), screen = vi.fn();
+    const session = new JarvisRealtimeSession({ ...cb, screen }); await session.start('cedar');
+    await deliver({ type: 'output_audio_buffer.started', response_id: 'preamble' });
+    await deliver(toolResponse({ ...control('old', 'scene', 'spc'), name: 'open_scene' }));
+    await deliver({ type: 'output_audio_buffer.stopped', response_id: 'preamble' });
+    expect(toolOutput('old')).toEqual({ ok: false, message: '지원하지 않는 도구입니다.' });
+    expect(screen).not.toHaveBeenCalled(); expect(cb.chapter).not.toHaveBeenCalled(); session.stop();
   });
-  it.each([undefined, 'pcb', 'car', 'invalid'])('validates the machine subject %s and carries it after acknowledgement', async subject => {
-    const cb = callbacks(), session = new JarvisRealtimeSession(cb); await session.start('cedar');
-    const event = (data: unknown) => channel.onmessage?.({ data: JSON.stringify(data) });
-    event({ type: 'response.done', response: { status: 'completed', output: [{ type: 'function_call', name: 'open_scene', call_id: 'm1', arguments: JSON.stringify({ chapter: 'machine', subject }) }] } });
-    expect(cb.chapter).not.toHaveBeenCalled();
-    event({ type: 'response.created', response: { id: 'ack-machine' } });
-    event({ type: 'output_audio_buffer.stopped', response_id: 'ack-machine' });
-    if (subject === 'invalid') expect(cb.chapter).not.toHaveBeenCalled();
-    else expect(cb.chapter).toHaveBeenCalledExactlyOnceWith('machine', subject ?? 'pcb');
+  it.each([undefined, 'pcb', 'car', 'invalid'])('validates machine subject %s before navigating', async subject => {
+    const screen = vi.fn(async () => ({ ok: true, message: '완료' }));
+    const session = new JarvisRealtimeSession({ ...callbacks(), screen }); await session.start('cedar');
+    const calls = subject === undefined ? [] : [control('subject', 'machine', subject)];
+    await deliver(toolResponse(...calls, control('open', 'scene', 'machine')));
+    if (subject === 'invalid') {
+      expect(screen).not.toHaveBeenCalled();
+      expect(toolOutput('subject').ok).toBe(false);
+      expect(toolOutput('open').ok).toBe(false);
+    } else {
+      expect(screen.mock.calls).toEqual([
+        ...(subject ? [[{ action: 'set', key: 'machine', value: subject }]] : []),
+        [{ action: 'set', key: 'scene', value: 'machine' }],
+      ]);
+    }
     session.stop();
   });
   it('manual interruption cancels the response and clears buffered sound', async () => {
@@ -176,39 +187,32 @@ describe('Realtime value commands', () => {
     const screen = vi.fn(async () => ({ ok: false, message: '권한 거절' }));
     const session = new JarvisRealtimeSession({ ...callbacks(), screen }); await session.start('cedar');
     channel.onmessage?.({ data: JSON.stringify({ type: 'response.done', response: { status: 'completed', output: [
-      { type: 'function_call', name: 'control_screen', call_id: 'screen-1', arguments: JSON.stringify({ action: 'set', key: 'camera', value: 'true' }) },
+      { type: 'function_call', name: 'control_screen', call_id: 'screen-1', arguments: JSON.stringify({ action: 'set', key: 'playing', value: 'true' }) },
     ] } }) });
     await Promise.resolve(); await Promise.resolve();
-    expect(screen).toHaveBeenCalledExactlyOnceWith({ action: 'set', key: 'camera', value: 'true' });
+    expect(screen).toHaveBeenCalledExactlyOnceWith({ action: 'set', key: 'playing', value: 'true' });
     const sent = channel.send.mock.calls.map(([value]) => JSON.parse(value));
     const output = sent.find(message => message.item?.call_id === 'screen-1');
     expect(JSON.parse(output.item.output)).toEqual({ ok: false, message: '권한 거절' });
     expect(sent.at(-1).type).toBe('response.create');
     session.stop();
   });
-  const sent = () => channel.send.mock.calls.map(call => JSON.parse(call[0] as string) as { type: string; item?: { output: string } });
-  const valueCall = (args: unknown) => ({ type: 'response.done', response: { status: 'completed',
-    output: [{ type: 'function_call', name: 'set_scene_object_values', call_id: 'v1', arguments: JSON.stringify(args) }] } });
-  it('applies set_scene_object_values at once and keeps the conversation open', async () => {
-    const patch = vi.fn<(input: unknown) => SceneDataResult>(() => ({ ok: true, scene: 'bars', applied: 1, ignored: [] }));
-    const cb = { ...callbacks(), patch, sceneData: () => DEFAULT_FILM_SCENE_DATA };
-    const session = new JarvisRealtimeSession(cb); await session.start('cedar');
-    channel.onmessage?.({ data: JSON.stringify(valueCall({ scene: 'bars', objects: [{ id: 'LINE 02', field: 'value', value: 470 }] })) });
-    expect(patch).toHaveBeenCalledOnce();
-    expect(patch.mock.calls[0][0]).toMatchObject({ scene: 'bars', source: 'hatchery', objects: [{ id: 'LINE-02', value: 470 }] });
-    const outputs = sent().filter(message => message.type === 'conversation.item.create');
-    expect(JSON.parse(outputs.at(-1)!.item!.output)).toMatchObject({ ok: true, applied: 1 });
-    expect(sent().some(message => message.type === 'response.create')).toBe(true);
-    expect(cb.chapter).not.toHaveBeenCalled();
-    expect(stopTrack).not.toHaveBeenCalled();
+  it('delegates analysis with the actual transcript without changing live data', async () => {
+    const analyze = vi.fn(async () => '분석 결과'), patch = vi.fn();
+    const session = new JarvisRealtimeSession({ ...callbacks(), analyze, patch }); await session.start('cedar');
+    await deliver({ type: 'conversation.item.input_audio_transcription.completed', transcript: '지표의 원인을 설명해 줘' });
+    await deliver(toolResponse({ type: 'function_call', name: 'delegate_analysis', call_id: 'v1', arguments: '{"transcript":"다른 내용"}' }));
+    expect(analyze).toHaveBeenCalledExactlyOnceWith('지표의 원인을 설명해 줘');
+    expect(toolOutput('v1')).toEqual({ reply: '분석 결과' });
+    expect(patch).not.toHaveBeenCalled(); expect(stopTrack).not.toHaveBeenCalled();
+    session.stop();
   });
-  it('hands invalid arguments back to the model without touching the store', async () => {
-    const patch = vi.fn<(input: unknown) => SceneDataResult>(() => ({ ok: true, scene: 'bars', applied: 1, ignored: [] }));
-    const cb = { ...callbacks(), patch, sceneData: () => DEFAULT_FILM_SCENE_DATA };
-    const session = new JarvisRealtimeSession(cb); await session.start('cedar');
-    channel.onmessage?.({ data: JSON.stringify(valueCall({ scene: 'energy', objects: [{ id: 'power', field: 'value', value: 1 }] })) });
+  it('rejects direct value mutation from the voice model without touching the store', async () => {
+    const patch = vi.fn(), session = new JarvisRealtimeSession({ ...callbacks(), patch }); await session.start('cedar');
+    await deliver(toolResponse({ type: 'function_call', name: 'set_scene_object_values', call_id: 'v1',
+      arguments: JSON.stringify({ scene: 'bars', objects: [{ id: 'M01-loss-rate', field: 'value', value: .4 }] }) }));
     expect(patch).not.toHaveBeenCalled();
-    const outputs = sent().filter(message => message.type === 'conversation.item.create');
-    expect(JSON.parse(outputs.at(-1)!.item!.output)).toMatchObject({ ok: false, error: expect.stringContaining('energy') });
+    expect(toolOutput('v1')).toEqual({ ok: false, message: '지원하지 않는 도구입니다.' });
+    session.stop();
   });
 });

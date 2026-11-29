@@ -106,19 +106,19 @@ describe('HATCHERY value commands through the OpenAI text assistant', () => {
     const payload = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
     expect(payload.tools.map((tool: { name: string }) => tool.name)).toContain('set_scene_object_values');
     expect(payload.tool_choice).toBe('auto');
-    expect(payload.instructions).toContain('LINE-02');
-    expect(payload.instructions).toContain('set_scene_object_values');
+    expect(payload.instructions).toContain('M01-loss-rate');
+    expect(payload.tools.find((tool: { name: string }) => tool.name === 'set_scene_object_values').parameters.required).toContain('objects');
   });
   it('turns a function call into a contract patch alongside the spoken reply', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ output: [
-      { type: 'function_call', name: 'set_scene_object_values', call_id: 'c1', arguments: JSON.stringify({ scene: 'bars', objects: [{ id: 'LINE 02', field: 'value', value: 470 }] }) },
+      { type: 'function_call', name: 'set_scene_object_values', call_id: 'c1', arguments: JSON.stringify({ scene: 'bars', objects: [{ id: 'M01-loss-rate', field: 'value', value: 0.4 }] }) },
     ] }));
-    const body = await (await POST(request({ message: '두 번째 라인을 470으로 맞춰줘' }))).json();
+    const body = await (await POST(request({ message: '마운터 1 로스율을 고쳐줘' }))).json();
     expect(body.source).toBe('ai');
-    expect(body.patch).toMatchObject({ scene: 'bars', source: 'hatchery', objects: [{ id: 'LINE-02', value: 470 }] });
+    expect(body.patch).toMatchObject({ scene: 'bars', source: 'hatchery', objects: [{ id: 'M01-loss-rate', value: 0.4 }] });
     expect(typeof body.patch.at).toBe('string');
     expect(body.chapter).toBe('bars');
-    expect(body.reply).toContain('470');
+    expect(body.reply).toContain('0.4');
   });
   it('keeps the reply and drops the patch when the tool arguments are invalid', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ output: [

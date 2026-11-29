@@ -8,10 +8,12 @@ import { analyzeSpc } from '@/cinema/spcStatistics';
 function inspectionText(scale: number, unit: string) {
   const data = {
     ...DEFAULT_SPC_DATA, unit,
-    nominal: DEFAULT_SPC_DATA.nominal * scale,
-    lsl: DEFAULT_SPC_DATA.lsl * scale, usl: DEFAULT_SPC_DATA.usl * scale,
+    nominal: 10 * scale,
+    lsl: 9.95 * scale, usl: 10.05 * scale,
     subgroups: DEFAULT_SPC_DATA.subgroups.map(group => ({
-      ...group, values: group.values.map(value => value * scale),
+      ...group, values: (group.id === 'SG-18'
+        ? [10.036, 10.044, 10.047, 10.052, 10.056]
+        : [9.99, 9.995, 10, 10.005, 10.01]).map(value => value * scale),
     })),
   };
   const analysis = analyzeSpc(data);

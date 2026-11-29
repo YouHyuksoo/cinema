@@ -4,7 +4,7 @@ import { FEED_POLL_PATH, startFeedPolling, type FeedPollSummary } from '@/cinema
 
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, headers: new Headers({ 'content-type': 'application/json' }), json: async () => body }) as unknown as Response;
 const html = (status = 200) => ({ ok: status < 400, status, headers: new Headers({ 'content-type': 'text/html' }), json: async () => ({}) }) as unknown as Response;
-const document = { scene: 'bars', version: 1, source: 'mes', at: '2026-09-08T09:00:00+09:00', data: { unit: 'EA', target: 1150, lines: [{ id: '01', label: 'S01', value: 860 }] } };
+const document = { scene: 'pie', version: 1, source: 'mes', at: '2026-09-08T09:00:00+09:00', data: { unit: 'EA', target: 1150, lines: [{ id: '01', label: 'S01', value: 860 }] } };
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 function harness() {

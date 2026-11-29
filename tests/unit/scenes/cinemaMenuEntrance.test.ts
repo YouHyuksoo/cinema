@@ -4,8 +4,8 @@ import { describe,expect,it } from 'vitest';
 describe('menu entrance and command dismissal',()=>{
   it('opens only by clicking the hub and closes before routing a command',()=>{
     const source=readFileSync('src/cinema/FilmTurbineMenu.tsx','utf8');
-    expect(source).toMatch(/setOpen\(false\);[\s\S]*hub.current\?\.focus\([\s\S]*onCommand\(command.id\)/);
-    expect(source).toContain('onClick={() => setOpen(value => !value)}');
+    expect(source).toMatch(/setMenuOpen\(false\);[\s\S]*hub.current\?\.focus\([\s\S]*onCommand\(command.id\)/);
+    expect(source).toContain('onClick={() => setMenuOpen(!open)}');
     expect(source).not.toContain('onPointerEnter=');
     expect(source).not.toContain('onPointerLeave=');
     expect(source).not.toContain('onFocusCapture=');

@@ -4,6 +4,7 @@ import { DEFAULT_ENVIRONMENT_DATA, ENVIRONMENT_FILM_SECONDS, ENVIRONMENT_TIMING,
 import { advanceFilm, chapterAt, FILM_CHAPTERS } from '@/cinema/filmProgram';
 import { sensorReading } from '@/cinema/components/drawSensorInstrument';
 import { environmentCardPoint, environmentFocusConnection, environmentHistoryLayout } from '@/cinema/environmentLayout';
+import { filmViewportTransform } from '@/cinema/filmViewport';
 import { drawWaveFilm } from '@/cinema/drawWaveFilm';
 import { canvasFixture } from '../support/canvasFixture';
 
@@ -187,16 +188,16 @@ describe('ten-zone temperature and humidity scene', () => {
     expect(zoneEnvironmentState(ENVIRONMENT_FILM_SECONDS).heatmapReveal).toBe(0);
   });
 
-  it('holds the final monitoring board in both playback modes until explicit navigation', () => {
+  it('holds the monitoring board in chapter mode and continues to the next chapter in sequence mode', () => {
     expect(FILM_CHAPTERS[0]).toMatchObject({ id: 'wave', title: '온습도 모니터링', duration: ENVIRONMENT_FILM_SECONDS, previewAt: 30 });
     expect(chapterAt(ENVIRONMENT_FILM_SECONDS - .001).chapter.id).toBe('wave');
     expect(chapterAt(ENVIRONMENT_FILM_SECONDS).chapter.id).toBe('gears');
-    for (const mode of ['chapter', 'sequence'] as const) {
-      const time = advanceFilm(89, 200, mode);
-      expect(chapterAt(time).chapter.id).toBe('wave');
-      expect(chapterAt(time).localTime).toBe(ENVIRONMENT_TIMING.monitoringStart);
-      expect(advanceFilm(time, 3600, mode)).toBe(time);
-    }
+    const held = advanceFilm(89, 200, 'chapter');
+    expect(chapterAt(held)).toMatchObject({ chapter: { id: 'wave' }, localTime: ENVIRONMENT_TIMING.monitoringStart });
+    expect(advanceFilm(held, 3600, 'chapter')).toBe(held);
+    const next = advanceFilm(ENVIRONMENT_FILM_SECONDS - .1, .2, 'sequence');
+    expect(chapterAt(next).chapter.id).toBe('gears');
+    expect(chapterAt(next).localTime).toBeCloseTo(.1);
     const changed = { ...DEFAULT_ENVIRONMENT_DATA, zones: DEFAULT_ENVIRONMENT_DATA.zones.map(z => ({ ...z, temperature: 27.5 })) };
     const live = zoneEnvironmentState(ENVIRONMENT_TIMING.monitoringStart, changed);
     expect(live.monitoring).toBe(true);
@@ -205,10 +206,13 @@ describe('ten-zone temperature and humidity scene', () => {
     const canvas = canvasFixture();
     drawWaveFilm(canvas.ctx, 1280, 720, ENVIRONMENT_TIMING.monitoringStart, undefined, undefined, changed);
     const labels = canvas.texts.filter(t => t.opacity > 0).map(t => t.value);
-    expect(labels).toContain('구역별 온습도 / 모니터링');
-    expect(labels.filter(t => t === '27.5')).toHaveLength(10);
-    expect(labels.filter(t => t === '24H')).toHaveLength(10);
-    expect(labels).not.toContain('센서 설치 공간 / 온도 히트맵');
+    // The SMT WebGL overlay owns this interval; the underlying canvas only paints its backdrop.
+    expect(labels).toEqual([]);
+    expect(canvas.fills).toMatchObject([{ fillStyle: '#07101a' }]);
+    const { scale, offsetX, offsetY } = filmViewportTransform(1280, 720);
+    const [x, y, width, height] = canvas.fills[0].rect;
+    expect(x * scale + offsetX).toBeCloseTo(0); expect(y * scale + offsetY).toBeCloseTo(0);
+    expect(width * scale).toBeCloseTo(1280); expect(height * scale).toBeCloseTo(720);
     const six = zoneEnvironmentState(90, { ...changed, zones: changed.zones.slice(0, 6) }, changed.zones[5].id);
     expect(six.zones.filter(z => z.side === 'left')).toHaveLength(3);
     expect(six.zones.filter(z => z.side === 'right')).toHaveLength(3);

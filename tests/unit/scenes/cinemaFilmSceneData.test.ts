@@ -57,7 +57,7 @@ describe('scene data routing for the other data-driven scenes', () => {
   });
 
   it('spc reads the injected unit', () => {
-    expect(drawn(chapterStart('spc') + 10, { spc: { ...base.spc, unit: 'INCH' } }).some(value => value.includes('INCH'))).toBe(true);
+    expect(drawn(chapterStart('spc') + 10, { spc: { ...base.spc, targets: undefined, unit: 'INCH' } }).some(value => value.includes('INCH'))).toBe(true);
   });
 
   it('wave draws injected zone ids even without a precomputed frame', () => {

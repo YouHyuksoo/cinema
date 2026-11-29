@@ -14,9 +14,9 @@ import { recordingCanvas } from '../support/recordingCanvas';
 const fonts = { label: 'Label', mono: 'Mono' };
 
 describe('CCTV surveillance scene', () => {
-  it('registers as the final chapter with nine distinct cameras', () => {
-    expect(FILM_CHAPTERS.at(-1)).toMatchObject({ id: 'cctv', duration: CCTV_FILM_SECONDS });
-    expect(chapterStart('cctv')).toBe(653);
+  it('registers before the walkable factory with nine distinct cameras', () => {
+    expect(FILM_CHAPTERS.at(-2)).toMatchObject({ id: 'cctv', duration: CCTV_FILM_SECONDS });
+    expect(chapterStart('space3d') - chapterStart('cctv')).toBe(CCTV_FILM_SECONDS);
     expect(CCTV_CAMERAS).toHaveLength(9);
     expect(new Set(CCTV_CAMERAS.map(camera => camera.kind)).size).toBe(9);
     expect(new Set(CCTV_CAMERAS.map(camera => camera.id)).size).toBe(9);

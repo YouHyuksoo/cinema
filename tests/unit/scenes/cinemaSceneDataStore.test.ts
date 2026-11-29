@@ -3,7 +3,7 @@ import { DEFAULT_FILM_SCENE_DATA } from '@/cinema/filmSceneData';
 import { createSceneDataStore } from '@/cinema/sceneDataStore';
 
 const lines = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `L-${index + 1}`, label: `L ${index + 1}`, value: 100 * (index + 1) }));
-const document = (at: string, count: number, source = 'mes') => ({ scene: 'bars', version: 1, source, at, data: { unit: 'EA', target: 800, lines: lines(count) } });
+const document = (at: string, count: number, source = 'mes') => ({ scene: 'pie', version: 1, source, at, data: { unit: 'EA', target: 800, lines: lines(count) } });
 
 describe('scene data store', () => {
   it('starts from the defaults with no provenance', () => {
@@ -18,7 +18,7 @@ describe('scene data store', () => {
     const unsubscribe = store.subscribe(listener);
     const before = store.get();
     const result = store.replace(document('2026-09-08T09:00:00+09:00', 2));
-    expect(result).toEqual({ ok: true, scene: 'bars', applied: 2, ignored: [] });
+    expect(result).toEqual({ ok: true, scene: 'pie', applied: 2, ignored: [] });
     expect(store.get()).not.toBe(before);
     expect(store.get().production.lines).toHaveLength(2);
     expect(store.get().environment).toBe(before.environment);
@@ -38,8 +38,8 @@ describe('scene data store', () => {
     expect(store.replace({ ...document('2026-09-08T09:00:00+09:00', 1), scene: 'gears' }).ok).toBe(false);
     expect(store.replace({ ...document('2026-09-08T09:00:00+09:00', 1), data: { unit: 'EA' } }).ok).toBe(false);
     expect(store.patch({ scene: 'energy', source: 'push', at: '2026-09-08T09:00:00+09:00', objects: [{ id: 'power', value: 1 }] }).ok).toBe(false);
-    expect(store.patch({ scene: 'bars', source: 'push', at: '2026-09-08T09:00:00+09:00', objects: [{ id: 'nope', value: 1 }] }))
-      .toEqual({ ok: false, scene: 'bars', reason: expect.stringContaining('nope') });
+    expect(store.patch({ scene: 'pie', source: 'push', at: '2026-09-08T09:00:00+09:00', objects: [{ id: 'nope', value: 1 }] }))
+      .toEqual({ ok: false, scene: 'pie', reason: expect.stringContaining('nope') });
     expect(store.get()).toBe(before);
     expect(store.provenance('production')).toBeUndefined();
     expect(listener).not.toHaveBeenCalled();
@@ -47,8 +47,8 @@ describe('scene data store', () => {
 
   it('applies object patches by id and reports ignored ids', () => {
     const store = createSceneDataStore();
-    const result = store.patch({ scene: 'bars', source: 'hatchery', at: '2026-09-08T09:00:05+09:00', objects: [{ id: 'LINE-02', value: 999 }, { id: 'LINE-42', value: 1 }] });
-    expect(result).toEqual({ ok: true, scene: 'bars', applied: 1, ignored: ['LINE-42'] });
+    const result = store.patch({ scene: 'pie', source: 'hatchery', at: '2026-09-08T09:00:05+09:00', objects: [{ id: 'LINE-02', value: 999 }, { id: 'LINE-42', value: 1 }] });
+    expect(result).toEqual({ ok: true, scene: 'pie', applied: 1, ignored: ['LINE-42'] });
     expect(store.get().production.lines[1].value).toBe(999);
     expect(store.get().production.lines[1].label).toBe('LINE 02');
     expect(store.provenance('production')?.source).toBe('hatchery');
@@ -76,8 +76,8 @@ describe('scene data store patch validation', () => {
   it('refuses a patch whose value violates the field descriptor and keeps the data', () => {
     const store = createSceneDataStore();
     const before = store.get();
-    const result = store.patch({ scene: 'bars', source: 'push', at: '2026-09-08T09:00:00+09:00', objects: [{ id: 'LINE-01', value: 'abc' }] });
-    expect(result).toEqual({ ok: false, scene: 'bars', reason: expect.stringContaining('숫자') });
+    const result = store.patch({ scene: 'pie', source: 'push', at: '2026-09-08T09:00:00+09:00', objects: [{ id: 'LINE-01', value: 'abc' }] });
+    expect(result).toEqual({ ok: false, scene: 'pie', reason: expect.stringMatching(/생산량.*숫자/) });
     expect(store.get()).toBe(before);
   });
 });

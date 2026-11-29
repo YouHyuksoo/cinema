@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCTION_LINE_FIELDS, productionLineObject } from '@/cinema/productionLineObject';
 import { DEFAULT_PRODUCTION_SNAPSHOT } from '@/cinema/productionSnapshot';
-import { SCENE_FIELDS } from '@/cinema/sceneFields';
+import { sceneDataEntry } from '@/cinema/sceneDataRegistry';
 import { barTelemetryLayout } from '@/cinema/barTelemetryGeometry';
 import { drawBarChart } from '@/cinema/components/drawBarChart';
 import { drawTelemetryBar } from '@/cinema/components/drawTelemetryBar';
 
 describe('production line object type', () => {
-  it('declares its expected format once and shares it with the scene field table', () => {
+  it('declares its expected format once and uses it for the production scene', () => {
     expect(productionLineObject.type).toBe('productionLine');
     expect(productionLineObject.fields).toBe(PRODUCTION_LINE_FIELDS);
-    expect(SCENE_FIELDS.bars).toBe(PRODUCTION_LINE_FIELDS);
+    expect(sceneDataEntry('pie')?.normalize(DEFAULT_PRODUCTION_SNAPSHOT)).toBe(DEFAULT_PRODUCTION_SNAPSHOT);
     expect(PRODUCTION_LINE_FIELDS.map(field => field.field)).toEqual(['value']);
     expect(PRODUCTION_LINE_FIELDS[0]).toMatchObject({ kind: 'number', min: 0, patchable: true, default: true });
   });

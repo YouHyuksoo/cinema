@@ -37,7 +37,7 @@ describe('reactor rear budget', () => {
     for (let i = 1; i < visible.length; i++) expect(visible[i - 1].depth).toBeGreaterThanOrEqual(visible[i].depth);
   });
   it('lets the body occlude the rear only when the rear is drawn underneath it', () => {
-    const source = readFileSync('src/cinema/components/drawVoiceReactor.ts', 'utf8');
+    const source = readFileSync('src/cinema/components/drawVoiceReactor.ts', 'utf8').replace(/\r\n/g, '\n');
     expect(source).toContain('if (!rearFacing) drawReactorRear(ctx, state, true);');
     expect(source).toContain('    drawReactorRear(ctx, state);\n    return;');
   });

@@ -48,7 +48,8 @@ describe('manual machine subject selection', () => {
     expect(clock.time).toBe(9);
     player.changeMachineSubject('bad' as never);
     expect(clock.machineSubject).toBe('pcb');
-    expect(FILM_CHAPTERS).toHaveLength(18); expect(FILM_SECONDS).toBe(709);
+    expect(FILM_CHAPTERS.at(-1)?.id).toBe('space3d');
+    expect(FILM_SECONDS).toBe(chapterStart('space3d') + FILM_CHAPTERS.at(-1)!.duration);
   });
   it('exposes an explicit selector without automatic car switching', () => {
     const html = renderToStaticMarkup(createElement(FilmMachineControls, { subject: 'pcb', disabled: false, onChange: vi.fn() }));

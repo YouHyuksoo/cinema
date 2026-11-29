@@ -103,16 +103,16 @@ describe('three-station visor tour', () => {
     expect({ state: visorTourState(8), camera: visorTourCamera(8) }).toEqual(first);
   });
 
-  it('advances from the forty-eight-second tour to the separate thirty-two-second planar film', () => {
-    expect(FILM_DURATIONS.visor).toBe(48);
+  it('advances from the sixty-four-second tour to the separate thirty-two-second planar film', () => {
+    expect(FILM_DURATIONS.visor).toBe(64);
     expect(FILM_DURATIONS.visorPan).toBe(32);
     const start = chapterStart('visor');
-    expect(chapterStart('visorPan') - start).toBe(48);
-    expect(chapterAt(start + 47.999).chapter.id).toBe('visor');
-    const next = chapterAt(advanceFilm(start + 47.8, .4, 'sequence'));
+    expect(chapterStart('visorPan') - start).toBe(64);
+    expect(chapterAt(start + 63.999).chapter.id).toBe('visor');
+    const next = chapterAt(advanceFilm(start + 63.8, .4, 'sequence'));
     expect(next.chapter.id).toBe('visorPan');
     expect(next.localTime).toBeCloseTo(.2, 8);
-    const loop = chapterAt(advanceFilm(start + 47.8, .4, 'chapter'));
+    const loop = chapterAt(advanceFilm(start + 63.8, .4, 'chapter'));
     expect(loop.chapter.id).toBe('visor');
     expect(loop.localTime).toBeCloseTo(.2, 8);
     expect(visorTourState(loop.localTime).station.id).toBe(3);

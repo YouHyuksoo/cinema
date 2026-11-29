@@ -14,7 +14,7 @@ const update = process.env.FEED_DOCS_UPDATE === '1';
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 describe('domain feed declarations', () => {
-  it('declares ten feeds with unique collections and covers every chapter at least once', () => {
+  it('declares ten feeds with unique collections and covers every data-driven chapter', () => {
     expect(DOMAIN_FEEDS.map(feed => feed.feed)).toEqual(['production', 'equipment', 'process', 'environment', 'quality', 'oee', 'energy', 'workOrder', 'inspection', 'machine']);
     for (const feed of DOMAIN_FEEDS) {
       const collections = feed.objects.map(object => object.collection);
@@ -22,7 +22,7 @@ describe('domain feed declarations', () => {
       expect(feed.scenes.length).toBeGreaterThan(0);
     }
     const covered = new Set(DOMAIN_FEEDS.flatMap(feed => feed.scenes));
-    expect(FILM_CHAPTERS.map(chapter => chapter.id).filter(id => !covered.has(id))).toEqual([]);
+    expect(FILM_CHAPTERS.map(chapter => chapter.id).filter(id => !covered.has(id))).toEqual(['space3d']);
   });
 
   it('produces examples that satisfy their own header and object descriptors', () => {

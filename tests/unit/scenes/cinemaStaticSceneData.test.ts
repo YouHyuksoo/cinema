@@ -3,7 +3,7 @@ import { createSceneDataStore } from '@/cinema/sceneDataStore';
 import { loadStaticSceneData, STATIC_SCENE_DATA_PATH } from '@/cinema/staticSceneData';
 
 const document = (scene: string, extra: Record<string, unknown>) => ({ scene, version: 1, source: 'static', at: '2026-09-08T09:00:00+09:00', ...extra });
-const bars = document('bars', { data: { unit: 'EA', target: 500, lines: [{ id: 'SMT-A', label: 'SMT A', value: 420 }] } });
+const bars = document('pie', { data: { unit: 'EA', target: 500, lines: [{ id: 'SMT-A', label: 'SMT A', value: 420 }] } });
 const response = (body: unknown, ok = true) => ({ ok, status: ok ? 200 : 404, json: async () => body }) as Response;
 
 describe('static scene data adapter', () => {
