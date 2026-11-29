@@ -4,12 +4,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { FilmDock } from '@/cinema/FilmDock';
 import { SignalFilm } from '@/cinema/SignalFilm';
+import { createFilmTimeline } from '@/cinema/filmTimeline';
 import { FILM_CHAPTERS } from '@/cinema/filmProgram';
 import type { FilmPlayback } from '@/cinema/useFilmPlayback';
 import type { FilmCameraMode } from '@/cinema/FilmCameraControls';
 
 function renderDock(preview: boolean, menuOpen: boolean) {
-  const player = { position: { chapter: FILM_CHAPTERS[0], localTime: 0 }, ready: true,
+  const timeline = createFilmTimeline();
+  const player = { timeline, scene: timeline.getScene(), ready: true,
     playing: true, factory: { manual: false } } as FilmPlayback;
   const camera = { preview } as FilmCameraMode;
   return renderToStaticMarkup(createElement(FilmDock, { player, camera, menuOpen, onMenuOpenChange() {} }));

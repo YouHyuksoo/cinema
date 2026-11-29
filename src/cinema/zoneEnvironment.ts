@@ -59,11 +59,30 @@ export function environmentCardVisibility(elapsed: number, index: number) {
     && smooth(0, 1, elapsed) * reveal * cardOpacity > .001 };
 }
 
+function prepareEnvironment(data: ZoneEnvironmentData) {
+  const source = data.zones.slice(0, ZONE_COUNT);
+  const historyEnd = data.historyEnd ?? source.reduce<number | undefined>((end, zone) => {
+    for (const sample of zone.temperatureHistory ?? []) if (Number.isFinite(sample.at)) end = Math.max(end ?? sample.at, sample.at);
+    return end;
+  }, undefined);
+  const histories = source.map(zone => temperatureHistoryPoints(zone.temperatureHistory, historyEnd));
+  const historyDomain = temperatureHistoryDomain(histories.flatMap(points => points.map(p => p.value)), source.map(z => z.temperatureRange));
+  return { source, histories, historyEnd, historyDomain };
+}
+
+// Feed updates replace the snapshot. Frames between updates share its sorted 24-hour histories.
+const preparedEnvironments = new WeakMap<ZoneEnvironmentData, ReturnType<typeof prepareEnvironment>>();
+
 /** Absolute scene time keeps pause, reverse seek and every playback speed deterministic. */
 export function zoneEnvironmentState(time: number, data: ZoneEnvironmentData = DEFAULT_ENVIRONMENT_DATA,
   selectedId: string | null = null) {
   const elapsed = Number.isFinite(time) ? Math.max(0, Math.min(ENVIRONMENT_FILM_SECONDS, time)) : 0;
-  const source = data.zones.slice(0, ZONE_COUNT);
+  let prepared = preparedEnvironments.get(data);
+  if (!prepared) {
+    prepared = prepareEnvironment(data);
+    preparedEnvironments.set(data, prepared);
+  }
+  const { source, histories, historyEnd, historyDomain } = prepared;
   const count = source.length;
   const rows = Math.max(1, Math.ceil(count / 2));
   const timing = ENVIRONMENT_TIMING;
@@ -77,10 +96,6 @@ export function zoneEnvironmentState(time: number, data: ZoneEnvironmentData = D
   const local = selectedIndex >= 0 ? tourTime - selectedIndex * dwell : 0;
   const focus = manualIndex >= 0 ? 1
     : selectedIndex >= 0 ? smooth(0, dwell * .24, local) * (1 - smooth(dwell * .73, dwell, local)) : 0;
-  const historyEnd = data.historyEnd ?? source.reduce<number | undefined>((end, zone) => {
-    for (const sample of zone.temperatureHistory ?? []) if (Number.isFinite(sample.at)) end = Math.max(end ?? sample.at, sample.at);
-    return end;
-  }, undefined);
   const zones = source.map((zone, index) => {
     const selected = index === selectedIndex;
     const lift = selected ? focus : 0;
@@ -95,17 +110,16 @@ export function zoneEnvironmentState(time: number, data: ZoneEnvironmentData = D
     const front = project({ x: 0, y: 0, z: 0 });
     // Level sensor rows slide outward once, then remain still beside their histories.
     const anchor = { ...front, scale: 1 };
-    const history = temperatureHistoryPoints(zone.temperatureHistory, historyEnd);
+    const visibility = environmentCardVisibility(elapsed, index);
     return { zone, index, selected, focus: lift, status: environmentZoneStatus(zone), anchor,
-      band, side, row, history,
-      cardOpacity: environmentCardVisibility(elapsed, index).cardOpacity,
+      band, side, row, history: histories[index],
+      cardOpacity: visibility.cardOpacity,
       chartReveal: smooth(timing.chartsStart + stagger, timing.chartsEnd + stagger, elapsed)
         * (1 - smooth(timing.chartsOut, timing.heatmapStart + .5, elapsed))
         + smooth(timing.heatmapOut, timing.monitoringStart, elapsed),
       tilt: 0,
-      reveal: environmentCardVisibility(elapsed, index).reveal, project };
+      reveal: visibility.reveal, project };
   });
-  const historyDomain = temperatureHistoryDomain(zones.flatMap(z => z.history.map(p => p.value)), source.map(z => z.temperatureRange));
   return { elapsed, monitoring: elapsed >= timing.monitoringStart, zones, selected: zones[selectedIndex], focus, historyEnd, historyDomain,
     manualSelectedId: manualIndex >= 0 ? source[manualIndex].id : null,
     focusOpacity: (.5 + focus * .5) * (1 - smooth(timing.tourEnd - .6, timing.tourEnd, elapsed)),

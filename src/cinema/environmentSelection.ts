@@ -7,9 +7,13 @@ import { environmentMobileState } from './environmentMobileLayout';
 export function createEnvironmentSelection() {
   let selectedId: string | null = null;
   let frame: ZoneEnvironmentState | null = null;
+  let lastData: ZoneEnvironmentData | undefined;
+  let lastTime: number | null = null;
   return {
     get selectedId() { return selectedId; },
     update(time: number | null, data: ZoneEnvironmentData = DEFAULT_ENVIRONMENT_DATA) {
+      if (frame && lastData === data && lastTime === time && selectedId === frame.manualSelectedId) return frame;
+      lastData = data; lastTime = time;
       frame = time === null ? null : zoneEnvironmentState(time, data, selectedId);
       selectedId = frame?.manualSelectedId ?? null;
       return frame;

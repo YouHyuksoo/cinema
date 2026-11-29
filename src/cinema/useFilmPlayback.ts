@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { createFilmTimeline } from './filmTimeline';
 import { drawSignalFilm } from './drawSignalFilm';
 import { createFilmTextureRenderer, DEFAULT_FILM_TEXTURE, type FilmTextureSettings, type FilmTextureStyle } from './filmTexture';
 import { advanceFilm, chapterAt, chapterStart, FILM_CHAPTERS, type FilmId, type PlaybackMode } from './filmProgram';
@@ -33,6 +34,7 @@ const INPUT_YIELD_MS = 90;
 export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
   cameraRef: RefObject<FilmCameraFrame>, cameraView: RefObject<boolean>) {
   const clock = useRef({ time: 0, paused: false, speed: 1, mode: 'chapter' as PlaybackMode, texture: DEFAULT_FILM_TEXTURE, charts: DEFAULT_FILM_CHARTS, theme: DEFAULT_FILM_THEME, machineSubject: DEFAULT_MACHINE_SUBJECT as MachineSubject });
+  const opaqueOverlay = useRef<HTMLDivElement>(null);
   const preferencesLoaded = useRef(false);
   const [machineSubject, setMachineSubject] = useState<MachineSubject>(DEFAULT_MACHINE_SUBJECT);
   const [ready, setReady] = useState(false);
@@ -57,7 +59,8 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
     });
     return () => { cancelled = true; stop?.(); };
   }, [store]);
-  const [position, setPosition] = useState(() => chapterAt(0));
+  const [timeline] = useState(createFilmTimeline);
+  const scene = useSyncExternalStore(timeline.subscribe, timeline.getScene, timeline.getScene);
   const factory = useSmtFactoryInteraction(() => chapterAt(clock.current.time).localTime,
     () => { clock.current.paused = true; setPlaying(false); });
   const readFactoryState = factory.readState;
@@ -87,7 +90,6 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
     const noteInput = (event: Event) => { if (!(event as KeyboardEvent).repeat) inputAt = performance.now(); };
     window.addEventListener('pointerdown', noteInput, { capture: true, passive: true });
     window.addEventListener('keydown', noteInput, { capture: true, passive: true });
-    let lastPublished = -Infinity;
     let cameraTime = 3;
     let lastKey: FilmFrameKey | null = null;
     const current = clock.current;
@@ -123,7 +125,7 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
     const page = node.closest('[data-film-theme]');
     if (page) dockObserver.observe(page, { attributes: true, attributeFilter: ['data-menu-open', 'data-preview', 'data-menu-layout'] });
     const sync = requestAnimationFrame(() => {
-      setReady(true); setPlaying(!current.paused); setPosition(chapterAt(current.time));
+      setReady(true); setPlaying(!current.paused); timeline.publish(chapterAt(current.time));
       setSpeed(current.speed); setMode(current.mode); setTheme(current.theme);
       setTexture(current.texture); setCharts(current.charts); setMachineSubject(current.machineSubject);
     });
@@ -136,15 +138,17 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
       }
       previous = now;
       const active = chapterAt(current.time);
-      // Publish even when the final frame is unchanged: the render gate must not
-      // leave React at 89.9s while the canvas clock has already settled at 90s.
-      if (now - lastPublished > 180 && !cameraView.current) {
-        lastPublished = now;
-        setPosition(previous => previous.index === active.index && Math.round(previous.localTime * 10) === Math.round(active.localTime * 10)
-          ? previous : active);
-      }
+      if (!cameraView.current) timeline.publish(active, now);
       const data = store.get();
       const environmentFrame = updateEnvironment(!cameraView.current && active.chapter.id === 'wave' ? active.localTime : null, data.environment);
+      // The opaque WebGL viewport covers the entire film canvas, including its texture pass.
+      // Keep the clock and scene boundaries live so leaving the overlay needs no restart.
+      if (opaqueOverlay.current) {
+        cameraTime = 3;
+        lastKey = null;
+        frame = requestAnimationFrame(render);
+        return;
+      }
       const factoryState = readFactoryState(), cctvState = readCctvState();
       // Identical inputs paint an identical frame: a paused scene or backdrop costs nothing until something moves.
       const key: FilmFrameKey = { camera: cameraView.current, time: cameraView.current ? cameraTime : filmRenderTime(current.time, active.chapter.id),
@@ -185,8 +189,6 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
       // us it is over budget: the page decoration steps down too, since the canvas is not the only
       // thing competing for frames. The report is sticky, so the two decoration sets do not alternate.
       reportRenderPressure(renderBudget.pressured);
-      // Publish the position to React only when the readout would change; the preview freezes film
-      // time, and the dock's time display has 0.1s resolution, so identical frames must not re-render.
       frame = requestAnimationFrame(render);
     };
     frame = requestAnimationFrame(render);
@@ -195,10 +197,10 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
       window.removeEventListener('pointerdown', noteInput, { capture: true });
       window.removeEventListener('keydown', noteInput, { capture: true });
     };
-  }, [canvasRef, cameraRef, cameraView, readFactoryState, readCctvState, updateEnvironment, store]);
+  }, [canvasRef, cameraRef, cameraView, opaqueOverlay, timeline, readFactoryState, readCctvState, updateEnvironment, store]);
 
   return {
-    ready, playing, speed, mode, position, texture, charts, theme, factory, cctv, environment, sceneData, feedStatus, machineSubject, menuLayout,
+    ready, playing, speed, mode, scene, timeline, opaqueOverlay, texture, charts, theme, factory, cctv, environment, sceneData, feedStatus, machineSubject, menuLayout,
     /** How the folded globe unfolds: bottom dock ring or a ring around the globe. */
     changeMenuLayout(value: MenuLayout) { menuLayoutPreference.set(value); },
     changeMachineSubject(value: MachineSubject) {
@@ -206,7 +208,7 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
       clock.current.machineSubject = value; setMachineSubject(value);
       savePlaybackPreference(clock.current);
       if (chapterAt(clock.current.time).chapter.id === 'machine') {
-        clock.current.time = chapterStart('machine'); setPosition(chapterAt(clock.current.time));
+        clock.current.time = chapterStart('machine'); timeline.publish(chapterAt(clock.current.time));
       }
     },
     resumeTour() { factory.clear(); cctv.clear(); clock.current.paused = false; setPlaying(true); },
@@ -249,20 +251,20 @@ export function useFilmPlayback(canvasRef: RefObject<HTMLCanvasElement | null>,
       factory.clear(); cctv.clear();
       environment.clear();
       clock.current.time = chapterStart(id); clock.current.paused = false; clock.current.mode = 'chapter';
-      setPosition(chapterAt(clock.current.time)); setPlaying(true); setMode('chapter'); savePlaybackPreference(clock.current);
+      timeline.publish(chapterAt(clock.current.time)); setPlaying(true); setMode('chapter'); savePlaybackPreference(clock.current);
     },
     seek(value: number) {
       factory.clear(); cctv.clear();
       const active = chapterAt(clock.current.time);
       clock.current.time = active.start + Math.max(0, Math.min(active.chapter.duration - .001, value));
       environment.update(active.chapter.id === 'wave' ? chapterAt(clock.current.time).localTime : null);
-      setPosition(chapterAt(clock.current.time));
+      timeline.publish(chapterAt(clock.current.time));
     },
     restart() {
       factory.clear(); cctv.clear();
       environment.clear();
       clock.current.time = clock.current.mode === 'chapter' ? chapterAt(clock.current.time).start : 0;
-      clock.current.paused = false; setPlaying(true); setPosition(chapterAt(clock.current.time));
+      clock.current.paused = false; setPlaying(true); timeline.publish(chapterAt(clock.current.time));
     },
   };
 }

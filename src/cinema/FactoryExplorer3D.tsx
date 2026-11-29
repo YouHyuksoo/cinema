@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
+import { createDemandFrameLoop } from './filmMotion';
 import styles from './factoryExplorer3d.module.css';
 
 /**
@@ -21,7 +22,7 @@ const CAMERA_FOV = 42;
  * 사용자가 직접 조작하는 장면이라, 조작이 시작되면 필름 시계를 멈춰 화면이 저절로
  * 다음 장면으로 넘어가지 않게 한다. 바이저 장면이 쓰는 것과 같은 규약이다.
  */
-export default function FactoryExplorer3D({ onManual }: { onManual?: () => void }) {
+export default function FactoryExplorer3D({ onManual, overlayRef }: { onManual?: () => void; overlayRef?: Ref<HTMLDivElement> }) {
   const host = useRef<HTMLDivElement>(null);
   const choose = useRef<(inside: boolean) => void>(() => {});
   const manual = useRef(onManual);
@@ -41,6 +42,8 @@ export default function FactoryExplorer3D({ onManual }: { onManual?: () => void 
       const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
       renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+      // The lights and shadow casters are static throughout a camera move.
+      renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
       renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
       node.appendChild(renderer.domElement);
       renderer.domElement.setAttribute('aria-label', '회전과 확대가 가능한 3D 공장 전체 구역');
@@ -75,20 +78,11 @@ export default function FactoryExplorer3D({ onManual }: { onManual?: () => void 
         const pose = enter ? INSIDE_POSE : BIRD_EYE_POSE;
         position.set(pose.position[0], pose.position[1], pose.position[2]);
         target.set(pose.target[0], pose.target[1], pose.target[2]);
-        transition = true;
+        transition = true; loop.request();
       };
       const interrupt = () => { transition = false; manual.current?.(); };
       controls.addEventListener('start', interrupt);
-      const resize = () => { const { width, height } = node.getBoundingClientRect(); renderer.setSize(width, height); camera.aspect = width / Math.max(1, height); camera.updateProjectionMatrix(); };
-      const observer = new ResizeObserver(resize); observer.observe(node); resize();
-      let frame = 0;
-      // 필름 루프와 한 화면을 나눠 쓰므로 프레임이 고르지 않다. 프레임당 고정 비율로 보간하면
-      // 느린 기기에서 전환이 몇 초씩 늘어져 목표 시점에 도착하기 전처럼 보인다. 경과 시간으로 맞춘다.
-      let last = performance.now();
-      const render = () => {
-        const now = performance.now();
-        const delta = Math.min(.1, (now - last) / 1000);
-        last = now;
+      const loop = createDemandFrameLoop(delta => {
         if (transition) {
           const k = 1 - Math.pow(.02, delta); // 1초에 98% 접근
           camera.position.lerp(position, k); controls.target.lerp(target, k);
@@ -96,11 +90,16 @@ export default function FactoryExplorer3D({ onManual }: { onManual?: () => void 
             camera.position.copy(position); controls.target.copy(target); transition = false;
           }
         }
-        controls.update(); renderer.render(scene, camera); frame = requestAnimationFrame(render);
-      };
-      render(); setStatus('드래그로 회전 · 휠로 확대 · 우클릭으로 이동');
+        const cameraMoved = controls.update();
+        renderer.render(scene, camera);
+        return transition || cameraMoved;
+      });
+      controls.addEventListener('change', loop.request);
+      const resize = () => { const { width, height } = node.getBoundingClientRect(); renderer.setSize(width, height); camera.aspect = width / Math.max(1, height); camera.updateProjectionMatrix(); loop.request(); };
+      const observer = new ResizeObserver(resize); observer.observe(node); resize();
+      setStatus('드래그로 회전 · 휠로 확대 · 우클릭으로 이동');
       cleanup = () => {
-        cancelAnimationFrame(frame); observer.disconnect(); controls.dispose(); env.dispose();
+        loop.stop(); observer.disconnect(); controls.removeEventListener('change', loop.request); controls.dispose(); env.dispose();
         const mats = new Set<import('three').Material>();
         scene.traverse(o => { if (o instanceof T.Mesh) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => mats.add(m)); } });
         mats.forEach(m => m.dispose());
@@ -114,7 +113,7 @@ export default function FactoryExplorer3D({ onManual }: { onManual?: () => void 
     return () => { stopped = true; cleanup(); };
   }, []);
 
-  return <div className={styles.overlay}>
+  return <div ref={overlayRef} className={styles.overlay}>
     <div ref={host} className={styles.viewport} />
     <div className={styles.panel}>
       <p className={styles.status}>{status}</p>

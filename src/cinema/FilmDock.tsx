@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { FilmControls } from './FilmControls';
 import { FilmChapterMenu } from './FilmChapterMenu';
 import type { FilmPlayback } from './useFilmPlayback';
@@ -13,6 +13,11 @@ const dockIcon = (name: string, paths: ReactNode) => (
   <svg className={mobileStyles.actionIcon} data-dock-icon={name} viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths}</svg>
 );
+
+function DockTime({ timeline }: Pick<FilmPlayback, 'timeline'>) {
+  const { chapter, localTime } = useSyncExternalStore(timeline.subscribe, timeline.getPosition, timeline.getPosition);
+  return <>{localTime.toFixed(1)} / {chapter.duration}초</>;
+}
 
 export function FilmDock({ player, camera, menuOpen, onMenuOpenChange }: {
   player: FilmPlayback; camera: FilmCameraMode; menuOpen: boolean; onMenuOpenChange: (open: boolean) => void;
@@ -66,7 +71,7 @@ export function FilmDock({ player, camera, menuOpen, onMenuOpenChange }: {
     const fromPreview = current.camera.preview;
     current.camera.closePreview(); current.player.selectChapter(id, fromPreview); current.onMenuOpenChange(false);
   }, []);
-  const { chapter, localTime } = player.position;
+  const { chapter } = player.scene;
   return (
     <div ref={dock} id="film-dock-panel" className={`${styles.filmDock} ${mobileStyles.dock}`} data-menu-open={menuOpen} data-menu-layout={player.menuLayout ?? 'dock'}
       onFocusCapture={() => { focusWasInDock.current = true; }}
@@ -93,7 +98,7 @@ export function FilmDock({ player, camera, menuOpen, onMenuOpenChange }: {
           <span className={styles.dockStatusLight} aria-hidden="true" />
           <span>{camera.preview ? 'HATCHERY 메인 메뉴' : chapter.id === 'machine' ? MACHINE_PRESENTATIONS[player.machineSubject].title : chapter.title}</span>
           <span className={styles.dockTime}>{camera.preview ? 'VOICE / CONTROL CENTER'
-            : player.factory.manual && chapter.id === 'visor' ? '직접 탐색' : `${localTime.toFixed(1)} / ${chapter.duration}초`}</span>
+            : player.factory.manual && chapter.id === 'visor' ? '직접 탐색' : menuOpen && player.menuLayout !== 'orbit' && <DockTime timeline={player.timeline} />}</span>
         </div>
         <div className={styles.dockActions} data-dock-buttons="true">
           {!expanded && !camera.preview && <button type="button" className={styles.dockAction} disabled={!player.ready}

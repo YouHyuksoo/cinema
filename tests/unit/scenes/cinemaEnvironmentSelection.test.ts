@@ -10,6 +10,18 @@ import { filmViewportTransform } from '@/cinema/filmViewport';
 const snapshot = (state: unknown) => JSON.parse(JSON.stringify(state));
 
 describe('environment ZONE selection', () => {
+  it('reuses a paused frame and shares histories until a fresh feed arrives', () => {
+    const selection = createEnvironmentSelection();
+    const first = selection.update(10)!;
+    expect(selection.update(10)).toBe(first);
+    const next = selection.update(11)!;
+    expect(next.zones[0].history).toBe(first.zones[0].history);
+    const changed = { ...DEFAULT_ENVIRONMENT_DATA, historyEnd: 100,
+      zones: [{ ...DEFAULT_ENVIRONMENT_DATA.zones[0], temperatureHistory: [{ at: 100, value: 42 }] }] };
+    const refreshed = selection.update(11, changed)!;
+    expect(refreshed.zones[0].history).toEqual([{ at: 100, value: 42, position: 1 }]);
+    expect(refreshed.historyDomain.max).toBeGreaterThan(42);
+  });
   it('overrides the automatic tour without changing readings or scene time', () => {
     const automatic = zoneEnvironmentState(8);
     const manual = zoneEnvironmentState(8, DEFAULT_ENVIRONMENT_DATA, 'ZONE 08');

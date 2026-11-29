@@ -6,7 +6,7 @@ import { FilmQuickMenu } from '@/cinema/FilmQuickMenu';
 
 describe('scene quick menu', () => {
   it('exposes the shared stop, start, restart and speed actions in the upper-right menu', () => {
-    const player = { ready: true, playing: true, speed: 1, position: { chapter: { id: 'wave' } }, pause: vi.fn(), play: vi.fn(), restart: vi.fn(), changeSpeed: vi.fn(), selectChapter: vi.fn() } as never;
+    const player = { ready: true, playing: true, speed: 1, scene: { chapter: { id: 'wave' } }, pause: vi.fn(), play: vi.fn(), restart: vi.fn(), changeSpeed: vi.fn(), selectChapter: vi.fn() } as never;
     const html = renderToStaticMarkup(createElement(FilmQuickMenu, { player }));
     expect(html).toContain('aria-label="공통메뉴"');
     expect(html).toContain('중지');

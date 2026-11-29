@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { FilmDock } from '@/cinema/FilmDock';
+import { createFilmTimeline } from '@/cinema/filmTimeline';
 import { FILM_CHAPTERS } from '@/cinema/filmProgram';
 
 const read = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const player = {
   ready: true, playing: true, menuLayout: 'orbit', machineSubject: 'pcb', factory: { manual: false }, cctv: { manual: false },
-  position: { chapter: FILM_CHAPTERS[2], localTime: 4.2, index: 2, start: 80 }, togglePlay: vi.fn(), selectChapter: vi.fn(),
+  timeline: createFilmTimeline(), scene: { chapter: FILM_CHAPTERS[2], localTime: 4.2, index: 2, start: 80 }, togglePlay: vi.fn(), selectChapter: vi.fn(),
 } as never;
 const camera = { preview: false, error: '', openPreview: vi.fn(), closePreview: vi.fn() } as never;
 

@@ -31,7 +31,6 @@ import { HatcheryAiOverlay } from './admin/HatcheryAiOverlay';
 import { playFilmTransitionSound } from './filmTransitionSound';
 import { applyPerformanceMode } from './filmPerformanceMode';
 import { FilmQuickMenu } from './FilmQuickMenu';
-import { ENVIRONMENT_TIMING } from './zoneEnvironment';
 import { SmtLineExplorer } from './SmtLineExplorer';
 
 export function SignalFilm() {
@@ -57,7 +56,7 @@ export function SignalFilm() {
   const stopAllRef = useRef<() => void>(() => {});
   const player = useFilmPlayback(canvas, camera.frameRef, cameraView);
   useEffect(() => screenObjects.notify(), [screenObjects, player.sceneData, player.feedStatus]);
-  const description = player.position.chapter.id === 'machine' ? MACHINE_PRESENTATIONS[player.machineSubject] : player.position.chapter;
+  const description = player.scene.chapter.id === 'machine' ? MACHINE_PRESENTATIONS[player.machineSubject] : player.scene.chapter;
   const cameraMode = {
     ...camera, preview,
     openPreview() {
@@ -129,16 +128,16 @@ export function SignalFilm() {
         <canvas ref={canvas} className={styles.canvas} role="img" aria-label={preview
           ? 'HATCHERY 메인 화면의 연속 공간 배경'
           : `${description.title}: ${description.subtitle} 시뮬레이션 연출.`} />
-        {!preview && player.ready && player.position.chapter.id === 'visor'
+        {!preview && player.ready && player.scene.chapter.id === 'visor'
           && <SmtFactoryExplorer canvas={canvas} controller={player.factory} onAuto={player.resumeTour} />}
-        {!preview && player.ready && player.position.chapter.id === 'wave' && player.position.localTime < ENVIRONMENT_TIMING.heatmapStart
+        {!preview && player.ready && player.scene.environmentPhase === 'zones'
           && <EnvironmentZoneInteraction canvas={canvas} controller={player.environment} />}
-        {!preview && player.ready && player.position.chapter.id === 'wave' && player.position.localTime >= ENVIRONMENT_TIMING.heatmapStart
-          && <SmtLineExplorer onManual={player.pause} environment={player.sceneData.environment} />}
-        {!preview && player.ready && player.position.chapter.id === 'cctv'
+        {!preview && player.ready && (player.scene.environmentPhase === 'heatmap' || player.scene.environmentPhase === 'monitoring')
+          && <SmtLineExplorer overlayRef={player.opaqueOverlay} onManual={player.pause} environment={player.sceneData.environment} />}
+        {!preview && player.ready && player.scene.chapter.id === 'cctv'
           && <CctvExplorer canvas={canvas} controller={player.cctv} onAuto={player.resumeTour} />}
-        {!preview && player.ready && player.position.chapter.id === 'space3d' && <FactoryExplorer3D onManual={player.pause} />}
-        {!preview && !['visor', 'wave', 'cctv', 'space3d'].includes(player.position.chapter.id) && <button type="button" className={styles.screenToggle} disabled={!player.ready}
+        {!preview && player.ready && player.scene.chapter.id === 'space3d' && <FactoryExplorer3D overlayRef={player.opaqueOverlay} onManual={player.pause} />}
+        {!preview && !['visor', 'wave', 'cctv', 'space3d'].includes(player.scene.chapter.id) && <button type="button" className={styles.screenToggle} disabled={!player.ready}
           aria-label={player.playing ? '연출 화면 일시정지' : '연출 화면 재생'}
           title={player.playing ? '화면을 클릭하면 일시정지' : '화면을 클릭하면 이어서 재생'}
           onClick={player.togglePlay} />}
@@ -151,13 +150,13 @@ export function SignalFilm() {
         }}
         themeSettings={<FilmThemeSettings player={player}/>} sceneSettings={<FilmSceneSettings player={player} camera={cameraMode}/>}
         actions={{ sceneData: () => player.sceneData, applySceneObjects: player.applySceneObjects }} />}
-      <FilmBriefing key={preview ? 'main' : player.position.chapter.id}
+      <FilmBriefing key={preview ? 'main' : player.scene.chapter.id}
         text={preview ? turbine.voice.messages.filter(message => message.role === 'assistant').at(-1)?.content ?? ''
-          : turbine.voice.briefing?.scene === player.position.chapter.id ? turbine.voice.briefing.text
-            : sceneBriefing(player.position.chapter.id, player.sceneData)}
+          : turbine.voice.briefing?.scene === player.scene.chapter.id ? turbine.voice.briefing.text
+            : sceneBriefing(player.scene.chapter.id, player.sceneData)}
         source={preview ? turbine.voice.source
-          : turbine.voice.briefing?.scene === player.position.chapter.id ? turbine.voice.briefing.source
-            : `${player.position.chapter.title} · ${player.feedStatus?.mode === 'server' ? '피드 데이터' : '시연 데이터'}`}/>
+          : turbine.voice.briefing?.scene === player.scene.chapter.id ? turbine.voice.briefing.source
+            : `${player.scene.chapter.title} · ${player.feedStatus?.mode === 'server' ? '피드 데이터' : '시연 데이터'}`}/>
       <FilmDock player={player} camera={cameraMode} menuOpen={menuOpen} onMenuOpenChange={setMenuOpen} />
       {preview && <FilmMenuCube onSelect={id => {
         if (id === 'voice') { playFilmTransitionSound(); setManagementPage('ai'); setManagementSection('voice'); aiSettingsOpenRef.current = true; setAiSettingsOpen(true); return; }

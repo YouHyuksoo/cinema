@@ -53,18 +53,24 @@ function PerformanceField() {
   </div>;
 }
 
-function SceneFields({ player, camera }: { player: FilmPlayback; camera: FilmCameraMode }) {
-  const { chapter, localTime } = player.position;
+function SeekControl({ player }: { player: FilmPlayback }) {
+  const { timeline } = player;
+  const { chapter, localTime } = useSyncExternalStore(timeline.subscribe, timeline.getPosition, timeline.getPosition);
   const title = chapter.id === 'machine' ? MACHINE_PRESENTATIONS[player.machineSubject].title : chapter.title;
-  return <>
-      <FilmCameraControls camera={camera} />
-      {!camera.preview && <><div className={styles.chapterDetail}>
+  return <><div className={styles.chapterDetail}>
         <span>{title}</span>
         <span className={styles.time}>{localTime.toFixed(1)} / {chapter.duration}초</span>
       </div>
       <input className={styles.seek} type="range" min={0} max={chapter.duration} step={0.1} value={localTime}
         aria-label="현재 장면 재생 위치" aria-valuetext={`${title} ${localTime.toFixed(1)}초 / ${chapter.duration}초`}
-        disabled={!player.ready} onChange={(event) => player.seek(Number(event.target.value))} /></>}
+        disabled={!player.ready} onChange={(event) => player.seek(Number(event.target.value))} /></>;
+}
+
+function SceneFields({ player, camera }: { player: FilmPlayback; camera: FilmCameraMode }) {
+  const { chapter } = player.scene;
+  return <>
+      <FilmCameraControls camera={camera} />
+      {!camera.preview && <SeekControl player={player} />}
       <div className={styles.textureRow}>
         <SelectField label="메뉴 펼침 방식" value={player.menuLayout ?? 'dock'} options={MENU_LAYOUTS} disabled={!player.ready} onChange={player.changeMenuLayout} />
         <span className={styles.textureDescription}>{(player.menuLayout ?? 'dock') === 'orbit' ? '구체가 화면 안쪽으로 나와 둘레에 장면 링을 펼칩니다' : '구체가 하단 3D 링으로 펼쳐집니다'}</span>

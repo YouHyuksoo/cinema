@@ -8,7 +8,7 @@ import type { FilmCamera } from '@/cinema/useFilmCamera';
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('window', { setTimeout }); vi.stubGlobal('document', { querySelector: vi.fn() }); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 function setup(apply = true) {
-  const player = { ready: true, position: { chapter: { id: 'bars', duration: 30 }, localTime: 0 }, texture: { style: 'glass', intensity: .5 },
+  const player = { ready: true, position: { chapter: { id: 'bars', duration: 30 }, localTime: 0 }, timeline: { getPosition: (): { chapter: { id: string; duration: number }; localTime: number } => player.position }, texture: { style: 'glass', intensity: .5 },
     charts: { bars: { dimension: '3d', depthScale: 1 }, pie: { dimension: '3d', depthScale: 1 } }, speed: 1,
     cctv: { manual: false, camera: null, step: vi.fn() },
     factory: { manual: false, selectedKey: null, zoom: vi.fn(), deselect: vi.fn() },

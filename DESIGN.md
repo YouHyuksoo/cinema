@@ -35,6 +35,9 @@
 
 ## 렌더링 구조
 
+- 재생 시각은 도크의 시간 표시와 재생 위치 슬라이더에서 구독한다. `filmTimeline.ts`는 장면 변경과 온습도의 35초·90초 경계에서 화면을 즉시 갱신한다. 온습도 차트는 같은 피드 스냅샷의 정렬된 24시간 이력을 재사용한다.
+- 공장 및 SMT 3D가 필름 전체를 덮으면 `useFilmPlayback`은 시계를 진행하고 뒤쪽 2D 그리기를 쉰다. `FactoryExplorer3D`와 `SmtLineExplorer`는 카메라 조작·시점 전환·자동 순회·크기 변경·데이터 갱신에 맞춰 그린다. 고정 조명과 설비의 그림자맵은 첫 프레임에서 계산한다.
+
 - 렌더러는 세 층이며 WebGL/Three.js는 쓰지 않는다(2026-09-08 구체 설계, 2026-09-10 재확인). (1) Canvas 2D + 자체 원근 투영: 모든 장면·리액터·비행 연출. (2) CSS 3D 변환: 메뉴 큐브·구체·HUD 프레임·자이로처럼 접근성 트리와 포커스가 필요한 입체 위젯. (3) SVG/React DOM: 아이콘·게이지·텍스트. 카메라가 거의 고정된 얕은 원근이므로 Canvas 2D가 충분하며, 자유 카메라·조명·재질이 필요해지기 전에는 엔진을 추가하지 않는다.
 
 - 원근 투영은 네 계열만 쓴다. 새 장면은 이 중 하나를 고르고 새 공식을 만들지 않는다. (a) `holoSpace.ts createHoloProjection`: 객체 중심 홀로그램, yaw → pitch 회전, 근접 클램프 12%. 에너지·SPC·투명 설비·PCB·공정망·레이더·ZONE·CCTV. (b) `filmLens.ts createLensProjection`: 화면 고정 평면, pitch → yaw → roll 회전, `lens/(lens+depth)`. 코너 정보판·코너 코어·음성 리액터. `lensScale`은 큐브 비행·포커스 확대도 같이 쓴다. (c) `inspectionSpace.ts InspectionCamera`: 월드 좌표 자유 카메라 + near 클리핑. SMT 공장·검사실·온습도 히트맵 비행. (d) `filmFocus.ts focusProjection`: 2D 접근 확대. 차트·콘솔·스캔 판독. `glassPieGeometry`(tilt 단일 카메라)와 `raceCar.raceProject`(고정 사선 아핀)는 장면 전용 예외다. 회전 순서가 다르므로 계열을 바꾸면 픽셀이 바뀐다. 검증: cinemaFilmLens.test.ts(리팩터 전 골든 값), cinemaFilmFingerprint.test.ts.

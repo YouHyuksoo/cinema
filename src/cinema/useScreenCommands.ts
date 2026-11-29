@@ -35,9 +35,9 @@ export function useScreenCommands(context: Context) {
         setHome:{description:'메인 화면을 표시하거나 닫습니다.',parameters:parameter.boolean('open'),execute:args=>{latest.current.home(Boolean(args.open));return completed('메인 화면 상태를 변경했습니다.');}},
         stopAndHome:{description:'모든 재생·연결·메뉴를 중지하고 메인 화면으로 돌아갑니다.',execute:()=>{latest.current.stopAll();return completed('모든 동작을 중지하고 메인 화면으로 돌아갔습니다.');}},
       } }),
-      registry.register({ id:'player', description:'연출 재생기와 화면 스타일', getState:() => { const p=latest.current.player; return {
-        menuLayout:menuLayoutPreference.getSnapshot(),scene:p.position.chapter.id,theme:p.theme,background:centerBackgroundPreference.getSnapshot(),
-        texture:p.texture.style,intensity:p.texture.intensity*100,speed:p.speed,playing:p.playing,mode:p.mode,seek:p.position.localTime,machine:p.machineSubject,
+      registry.register({ id:'player', description:'연출 재생기와 화면 스타일', getState:() => { const p=latest.current.player, position=p.timeline.getPosition(); return {
+        menuLayout:menuLayoutPreference.getSnapshot(),scene:position.chapter.id,theme:p.theme,background:centerBackgroundPreference.getSnapshot(),
+        texture:p.texture.style,intensity:p.texture.intensity*100,speed:p.speed,playing:p.playing,mode:p.mode,seek:position.localTime,machine:p.machineSubject,
         pieStyle:p.charts.pie.style ?? 'auto',pieDimension:p.charts.pie.dimension,pieDepth:p.charts.pie.depthScale*100 }; }, methods:{
         setMenuLayout:{description:'메뉴 배치를 변경합니다.',parameters:parameter.string('layout',['dock','orbit']),execute:args=>{latest.current.player.changeMenuLayout(args.layout as 'dock'|'orbit');return completed('메뉴 배치를 변경했습니다.');}},
         selectScene:{description:'연출 장면으로 이동합니다.',parameters:parameter.string('id'),execute:args=>{const c=latest.current;c.home(false);c.player.selectChapter(args.id as FilmId);return completed('연출 장면으로 이동했습니다.');}},
@@ -49,7 +49,7 @@ export function useScreenCommands(context: Context) {
         setPlaying:{description:'재생하거나 일시정지합니다.',parameters:parameter.boolean('playing'),execute:args=>{const p=latest.current.player;args.playing?p.play():p.pause();return completed('재생 상태를 변경했습니다.');}},
         restart:{description:'현재 연출을 처음부터 다시 시작합니다.',execute:()=>{latest.current.player.restart();return completed('연출을 다시 시작했습니다.');}},
         setMode:{description:'현재 장면 반복 또는 전체 연속 재생으로 변경합니다.',parameters:parameter.string('mode',['chapter','sequence']),execute:args=>{latest.current.player.changeMode(args.mode as 'chapter'|'sequence');return completed('재생 방식을 변경했습니다.');}},
-        seek:{description:'현재 장면의 지정 초로 이동합니다.',parameters:parameter.number('seconds'),execute:args=>{const p=latest.current.player,n=Number(args.seconds);if(n>p.position.chapter.duration)return {ok:false,message:`현재 장면은 ${p.position.chapter.duration}초까지입니다.`};p.seek(n);return completed('재생 위치를 이동했습니다.');}},
+        seek:{description:'현재 장면의 지정 초로 이동합니다.',parameters:parameter.number('seconds'),execute:args=>{const p=latest.current.player,n=Number(args.seconds);if(n>p.timeline.getPosition().chapter.duration)return {ok:false,message:`현재 장면은 ${p.timeline.getPosition().chapter.duration}초까지입니다.`};p.seek(n);return completed('재생 위치를 이동했습니다.');}},
         setMachine:{description:'검사 대상을 변경합니다.',parameters:parameter.string('subject',['pcb','car']),execute:args=>{latest.current.player.changeMachineSubject(args.subject as 'pcb'|'car');return completed('검사 대상을 변경했습니다.');}},
         setChart:{description:'차트 형식, 2D/3D 형태 또는 깊이를 변경합니다.',parameters:{chart:{type:'string',enum:['bars','pie']},patch:{type:'object'}},execute:args=>{latest.current.player.changeChartPresentation(args.chart as 'bars'|'pie',args.patch as {style?:'auto'|'bar'|'line'|'area'|'scatter'|'pie';dimension?:'2d'|'3d';depthScale?:number});return completed('차트 표시를 변경했습니다.');}},
       } }),

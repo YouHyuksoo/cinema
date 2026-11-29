@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFrameLoop, fitCanvasToBox, watchPageVisibility, watchReducedMotion } from '@/cinema/filmMotion';
+import { createDemandFrameLoop, createFrameLoop, fitCanvasToBox, watchPageVisibility, watchReducedMotion } from '@/cinema/filmMotion';
 
 type Frame = (now: number) => void;
 let queue: Map<number, Frame>;
@@ -41,6 +41,21 @@ describe('createFrameLoop', () => {
     expect(loop.running).toBe(false);
     loop.start();
     expect(queue.size).toBe(1);
+  });
+});
+
+describe('on-demand scene drawing', () => {
+  it('coalesces requests, follows a transition to rest and wakes without counting idle time', () => {
+    const draw = vi.fn<((delta: number) => boolean)>().mockReturnValueOnce(true).mockReturnValue(false);
+    const loop = createDemandFrameLoop(draw);
+    loop.request(); loop.request();
+    flush(100); flush(116);
+    expect(draw.mock.calls).toEqual([[0], [.016]]);
+    expect(queue.size).toBe(0);
+    loop.request(); flush(9000);
+    expect(draw).toHaveBeenLastCalledWith(0);
+    loop.request(); loop.stop(); flush(9100);
+    expect(draw).toHaveBeenCalledTimes(3);
   });
 });
 

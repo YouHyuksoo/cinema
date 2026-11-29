@@ -20,6 +20,17 @@ export function createFrameLoop(tick: (now: number) => void): FrameLoop {
   };
 }
 
+/** Coalesces redraw requests and sleeps when the scene and camera have settled. */
+export function createDemandFrameLoop(draw: (deltaSeconds: number) => boolean) {
+  let previous: number | null = null;
+  const loop = createFrameLoop(now => {
+    const delta = previous === null ? 0 : Math.min(.1, (now - previous) / 1000);
+    previous = now;
+    if (!draw(delta)) { previous = null; loop.stop(); }
+  });
+  return { request: loop.start, stop() { loop.stop(); previous = null; } };
+}
+
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /** Current `prefers-reduced-motion` state plus an optional change subscription. */

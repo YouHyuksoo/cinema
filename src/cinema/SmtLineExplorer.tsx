@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type Ref, type PointerEvent as ReactPointerEvent } from 'react';
 import type * as THREE from 'three';
-import { smtHeatmapColorAt, type SmtHeatmapFloor, type SmtHeatmapSample, type SmtLine } from './smtLine/smtLineModel';
+import type { SmtLine } from './smtLine/smtLineModel';
 import { smtHotspotOrder, smtHotspotTour, type SmtHotspotEntry } from './smtLine/smtHotspotTour';
 import { clampSmtPanelPosition, isSmtPanelDrag } from './smtLine/smtPanelDrag';
-import { environmentHeatmapDomain } from './environmentHeatmap';
+import { createDemandFrameLoop } from './filmMotion';
 import { isLowPerformance } from './filmPerformanceMode';
 import {
-  environmentReadingStatus, ENVIRONMENT_TIMING, type EnvironmentZone, type ZoneEnvironmentData, ZONE_COUNT,
+  ENVIRONMENT_TIMING, type ZoneEnvironmentData, ZONE_COUNT,
 } from './zoneEnvironment';
 import styles from './smtLineExplorer.module.css';
 
@@ -33,25 +33,10 @@ const ORBIT_TOUR_PERIOD_SECONDS = 60;
 
 interface LineButton { index: number; z: number; stations: readonly string[]; center: readonly [number, number, number] }
 
-/** 히트맵 평면을 다시 칠하고 핀 위치 온도 팻말을 갱신한다 — 2D 히트맵과 같은 색·보간 규칙
- * (environmentHeatmap.ts)을 그대로 쓴다. 씬은 그대로 두고 캔버스/재질만 갱신한다. */
-function paintHeatmap(heatmap: SmtHeatmapFloor, zones: readonly EnvironmentZone[]) {
-  const domain = environmentHeatmapDomain(zones);
-  const samples: SmtHeatmapSample[] = zones.map(zone => ({ id: zone.id,
-    temperature: environmentReadingStatus(zone.temperature, zone.temperatureRange) === 'missing' ? null : zone.temperature }));
-  heatmap.repaint(samples, domain);
-  for (const label of heatmap.labels) {
-    const pin = heatmap.pins.find(item => item.id === label.id);
-    if (!pin) continue;
-    const { temperature, color } = smtHeatmapColorAt(heatmap.pins, samples, domain, pin.x, pin.z);
-    label.paintLabel(temperature === null ? '--' : `${temperature.toFixed(1)}℃`, color);
-  }
-}
-
 /** 사용자가 직접 조작하는 장면이라, 조작이 시작되면 필름 시계를 멈춰 화면이 저절로
  * 다음 장면으로 넘어가지 않게 한다. FactoryExplorer3D 와 같은 규약이다. */
-export function SmtLineExplorer({ onManual, environment }: {
-  onManual?: () => void; environment?: ZoneEnvironmentData;
+export function SmtLineExplorer({ onManual, environment, overlayRef }: {
+  onManual?: () => void; environment?: ZoneEnvironmentData; overlayRef?: Ref<HTMLDivElement>;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const goOverview = useRef(() => {});
@@ -61,10 +46,10 @@ export function SmtLineExplorer({ onManual, environment }: {
   const stopAutoDrive = useRef(() => {});
   const manual = useRef(onManual);
   manual.current = onManual;
-  // 마운트 시점의 스냅샷일 뿐이다 — 갱신은 아래 별도 useEffect(heatmapRef 경유)가 맡는다.
+  // 마운트 시점의 스냅샷일 뿐이다 — 갱신은 아래 별도 useEffect(refreshEnvironment 경유)가 맡는다.
   const environmentRef = useRef(environment);
   environmentRef.current = environment;
-  const heatmapRef = useRef<SmtHeatmapFloor | null>(null);
+  const refreshEnvironment = useRef<((data: ZoneEnvironmentData) => void) | null>(null);
   const hotspotOrderRef = useRef<SmtHotspotEntry[]>([]);
   // 카메라를 스스로 움직이는 두 자동 연출(고온 구역 순회 · 15도 자동 회전)은 동시에 돌지 않는다 —
   // 하나가 켜지면 다른 하나를 끄고, 사용자가 드래그·휠 등으로 직접 조작하면 둘 다 꺼진다.
@@ -186,7 +171,7 @@ export function SmtLineExplorer({ onManual, environment }: {
     let stopped = false;
     let cleanup = () => {};
     async function start() {
-      const [T, { OrbitControls }, { buildSmtLines }] = await Promise.all([
+      const [T, { OrbitControls }, { buildSmtLines, paintSmtHeatmap }] = await Promise.all([
         import('three'),
         import('three/addons/controls/OrbitControls.js'),
         import('./smtLine/smtLineModel'),
@@ -201,6 +186,7 @@ export function SmtLineExplorer({ onManual, environment }: {
       const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
       renderer.setPixelRatio(Math.min(devicePixelRatio, lowPerf ? 1 : 1.75));
       renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
       renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
       node.appendChild(renderer.domElement);
       renderer.domElement.setAttribute('aria-label', '회전과 확대가 가능한 SMT 4개 라인 3D 공간');
@@ -221,8 +207,7 @@ export function SmtLineExplorer({ onManual, environment }: {
       scene.add(model.root);
       setLines(model.lines.map((line: SmtLine) => ({ index: line.index, z: line.z, stations: line.stations,
         center: [line.center.x, line.center.y, line.center.z] })));
-      paintHeatmap(model.heatmap, zoneSource);
-      heatmapRef.current = model.heatmap;
+      paintSmtHeatmap(model.heatmap, zoneSource);
       hotspotOrderRef.current = smtHotspotOrder(zoneSource, model.heatmap.pins);
 
       const orbit = new OrbitControls(camera, renderer.domElement);
@@ -233,7 +218,7 @@ export function SmtLineExplorer({ onManual, environment }: {
 
       const position = new T.Vector3(); const target = new T.Vector3(); let transitioning = false;
       const beginTransition = (pose: { position: readonly [number, number, number]; target: readonly [number, number, number] }) => {
-        position.set(...pose.position); target.set(...pose.target); transitioning = true;
+        position.set(...pose.position); target.set(...pose.target); transitioning = true; loop.request();
       };
       // heatmapFull 로부터 흐른 시간(초) — 고온 순회 전용 자체 시계. 필름 재생 여부와 무관하다.
       const hotspotClockRef = { current: 0 };
@@ -290,18 +275,8 @@ export function SmtLineExplorer({ onManual, environment }: {
       // 없이 첫 프레임에서 바로 자동 회전으로 넘어간다 — 카메라는 이미 OVERVIEW_POSE 에 있다.
       autoDriveRef.current = 'hotspot'; setAutoDriveMode('hotspot');
 
-      const resize = () => {
-        const { width, height } = node.getBoundingClientRect();
-        renderer.setSize(width, height); camera.aspect = width / Math.max(1, height); camera.updateProjectionMatrix();
-      };
-      const observer = new ResizeObserver(resize); observer.observe(node); resize();
-
-      let frame = 0; let last = performance.now();
       let hotspotSignature = '';
-      const render = () => {
-        const now = performance.now();
-        const delta = Math.min(.1, (now - last) / 1000);
-        last = now;
+      const loop = createDemandFrameLoop(delta => {
         if (transitioning) {
           const k = 1 - Math.pow(.02, delta); // 1초에 98% 접근 — FactoryExplorer3D 와 같은 경과시간 기반 보간.
           camera.position.lerp(position, k); orbit.target.lerp(target, k);
@@ -336,12 +311,29 @@ export function SmtLineExplorer({ onManual, environment }: {
             FLOOR_CENTER[2] + Math.sin(orbitAngle) * ORBIT_TOUR_RADIUS);
           orbit.target.set(...FLOOR_CENTER);
         }
-        orbit.update(); renderer.render(scene, camera); frame = requestAnimationFrame(render);
+        const cameraMoved = orbit.update();
+        renderer.render(scene, camera);
+        return transitioning || autoDriveRef.current !== null || cameraMoved;
+      });
+      orbit.addEventListener('change', loop.request);
+      refreshEnvironment.current = data => {
+        const zones = data.zones.slice(0, ZONE_COUNT);
+        paintSmtHeatmap(model.heatmap, zones);
+        hotspotOrderRef.current = smtHotspotOrder(zones, model.heatmap.pins);
+        hotspotSignature = '';
+        loop.request();
       };
-      render(); setStatus('드래그로 회전 · 휠로 확대 · 라인/순회 선택');
+      const resize = () => {
+        const { width, height } = node.getBoundingClientRect();
+        renderer.setSize(width, height); camera.aspect = width / Math.max(1, height); camera.updateProjectionMatrix(); loop.request();
+      };
+      const observer = new ResizeObserver(resize); observer.observe(node); resize();
+
+      setStatus('드래그로 회전 · 휠로 확대 · 라인/순회 선택');
 
       cleanup = () => {
-        cancelAnimationFrame(frame); observer.disconnect();
+        loop.stop(); observer.disconnect();
+        orbit.removeEventListener('change', loop.request);
         orbit.removeEventListener('start', interrupt);
         orbit.dispose();
         const mats = new Set<THREE.Material>();
@@ -352,7 +344,7 @@ export function SmtLineExplorer({ onManual, environment }: {
         mats.forEach(material => material.dispose());
         // 위 traverse 는 Mesh 의 geometry/material 만 훑는다 — 히트맵 캔버스 텍스처와 라벨 Sprite
         // 재질/텍스처는 Sprite 라 걸리지 않으므로 직접 해제한다.
-        heatmapRef.current?.dispose(); heatmapRef.current = null;
+        model.heatmap.dispose(); refreshEnvironment.current = null;
         // renderer.dispose() 는 그림자맵(렌더타깃)을 해제하지 않는다 — 직접 해제하지 않으면
         // 마운트할 때마다 2048² 렌더타깃이 샌다.
         sun.shadow.map?.dispose();
@@ -367,13 +359,10 @@ export function SmtLineExplorer({ onManual, environment }: {
 
   // 실시간으로 바뀌는 온습도 데이터: 씬은 그대로 두고 히트맵 캔버스·라벨과 순회 순서만 다시 만든다.
   useEffect(() => {
-    if (!environment || !heatmapRef.current) return;
-    const zones = environment.zones.slice(0, ZONE_COUNT);
-    paintHeatmap(heatmapRef.current, zones);
-    hotspotOrderRef.current = smtHotspotOrder(zones, heatmapRef.current.pins);
+    if (environment) refreshEnvironment.current?.(environment);
   }, [environment]);
 
-  return <div className={styles.overlay}>
+  return <div ref={overlayRef} className={styles.overlay}>
     <div ref={host} className={styles.viewport} />
     <aside className={styles.panel} ref={panelRef}>
       <div className={styles.handle} onPointerDown={onPanelHandlePointerDown} onPointerMove={onPanelHandlePointerMove}

@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { environmentTemperatureAt, environmentTemperatureColor, type HeatmapDomain } from '../environmentHeatmap';
+import { environmentReadingStatus, type EnvironmentZone } from '../zoneEnvironment';
+import { environmentHeatmapDomain, environmentTemperatureAt, environmentTemperatureColor, type HeatmapDomain } from '../environmentHeatmap';
 
 /**
  * SMT 4개 생산라인 3D 공간. `artifacts/smt-4line-space/scene.html` (2026-09-20 시안)을 그대로 옮긴 지오메트리다.
@@ -88,6 +89,21 @@ export function smtHeatmapColorAt(pins: readonly SmtHeatmapPin[], samples: reado
     temperature: samples.find(sample => sample.id === pin.id)?.temperature ?? null }));
   const temperature = environmentTemperatureAt(rooms, x, z);
   return { temperature, ...environmentTemperatureColor(temperature, domain) };
+}
+
+/** 히트맵 평면을 다시 칠하고 핀 위치 온도 팻말을 갱신한다 — 2D 히트맵과 같은 색·보간 규칙
+ * (environmentHeatmap.ts)을 그대로 쓴다. 씬은 그대로 두고 캔버스/재질만 갱신한다. */
+export function paintSmtHeatmap(heatmap: SmtHeatmapFloor, zones: readonly EnvironmentZone[]) {
+  const domain = environmentHeatmapDomain(zones);
+  const samples: SmtHeatmapSample[] = zones.map(zone => ({ id: zone.id,
+    temperature: environmentReadingStatus(zone.temperature, zone.temperatureRange) === 'missing' ? null : zone.temperature }));
+  heatmap.repaint(samples, domain);
+  for (const label of heatmap.labels) {
+    const pin = heatmap.pins.find(item => item.id === label.id);
+    if (!pin) continue;
+    const { temperature, color } = smtHeatmapColorAt(heatmap.pins, samples, domain, pin.x, pin.z);
+    label.paintLabel(temperature === null ? '--' : `${temperature.toFixed(1)}℃`, color);
+  }
 }
 
 /**
